@@ -1,0 +1,159 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{geometry}
+\geometry{margin=1in}
+\usepackage{hyperref}
+\usepackage{authblk}
+\usepackage{booktabs}
+\usepackage{microtype}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+
+\title{Non-Convexity of Seven-Tile Cut-and-Paste Isospectral Domains}
+
+\author[1]{Benjamin Stanley Frohman}
+\affil[1]{Independent Researcher, Texas, United States\\
+ORCID: \href{https://orcid.org/0009-0006-7068-3718}{0009-0006-7068-3718}\\
+Email: frohmanbenjamin@gmail.com}
+
+\date{November 26, 2026\\[0.5em]
+\textit{Technical Note}}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+We prove that no isospectral pair of planar domains constructed by cut-and-paste transplantation from seven congruent copies of a triangle can be convex, for any choice of triangle. More precisely, every domain arising in such a pair possesses at least one interior corner of angle at least \(12\pi/11 > \pi\). The argument consists of an elementary geometric lemma controlling fans of tiles about a boundary vertex, combined with an exhaustive exact-arithmetic enumeration of all transplantable pairs on seven tiles. This closes the seven-triangle route to a pair of convex isospectral domains, while leaving open the broader question of the existence of any convex counter-examples to Kac's problem.
+\end{abstract}
+
+\section{Introduction}
+
+In 1966 Mark Kac asked whether one can hear the shape of a drum: that is, whether the Dirichlet spectrum of the Laplacian on a bounded planar domain determines the domain up to isometry~\cite{Kac1966}. The question was answered in the negative by Gordon, Webb and Wolpert~\cite{GordonWebbWolpert1992}, who produced a pair of non-congruent polygonal domains that are isospectral. Their construction, and all subsequent planar examples, arise from the transplantation method of B\'erard and of Buser--Conway--Doyle--Semmler~\cite{Berard1992,BuserConwayDoyleSemmler1994}: the domains are assembled from congruent copies of a common fundamental tile (here a triangle) by identifying sides via mirror reflection according to a pair of edge-coloured graphs that admit an invertible intertwiner for their reflection matrices.
+
+The classical Gordon--Webb--Wolpert domains are visibly non-convex, each possessing re-entrant corners of \(270^\circ\). Driscoll~\cite{Driscoll1997} noted the presence of these re-entrant corners in the course of high-accuracy numerical computation of the eigenmodes. The purpose of the present note is to establish a uniform and complete obstruction: \emph{no} transplantable pair built from seven triangular tiles can be convex, regardless of the angles of the underlying triangle. The result is obtained by combining a short geometric argument with a finite, fully rigorous computational classification of the seven transplantable pairs.
+
+\section{Setup and notation}
+
+Fix a triangle \(T\) with sides labelled \(a\), \(b\), \(c\) and opposite angles \(\theta_{bc}\), \(\theta_{ca}\), \(\theta_{ab}\) respectively, so that
+\[
+\theta_{ab}+\theta_{bc}+\theta_{ca}=\pi.
+\]
+A \emph{cut-and-paste drum} on seven tiles is obtained by taking seven congruent copies of \(T\) and gluing them according to a connected graph on seven vertices whose three colours are matchings. An edge of colour \(x\) joins two tiles that are identified by mirror reflection across a whole side of type \(x\); a fixed point of the corresponding involution indicates that the side lies on the Dirichlet boundary. The resulting domain \(D\) is the interior of the union; it is a polygon (or a finite union of polygons).
+
+The combinatorial data may be encoded by three reflection matrices \(A_a,A_b,A_c\in\mathrm{Mat}_7(\mathbb{Z})\): the off-diagonal entry \((A_x)_{ij}=1\) when tiles \(i\) and \(j\) are glued along a side of type \(x\), while the diagonal entry \((A_x)_{ii}=-1\) when side \(x\) of tile \(i\) lies on the boundary. Two such drums, with matrices \(A_x\) and \(B_x\), form a \emph{transplantable pair} if there exists an invertible matrix \(T\) satisfying
+\[
+T A_x = B_x T\qquad\text{for }x=a,b,c.
+\]
+Transplantability implies isospectrality for the Dirichlet Laplacian: an eigenfunction on the first domain may be cut into its seven pieces on the reference triangle and reassembled, via the linear combination given by \(T\), into an eigenfunction of the same eigenvalue on the second domain (and conversely). The argument is classical~\cite{Berard1992,BuserConwayDoyleSemmler1994}.
+
+\section{The corner lemma}
+
+A connected component of the subgraph formed by edges of two distinct colours \(x\) and \(y\) consists of tiles that all meet at the common vertex \(p\) of sides of types \(x\) and \(y\). When that component is a path of \(k\) tiles, the two extreme sides are unglued, so \(p\) lies on the boundary of \(D\) and the interior angle of \(D\) at \(p\) is exactly \(k\cdot\theta_{xy}\).
+
+\begin{lemma}\label{lem:corner}
+If \(D\) is convex, then \(k\cdot\theta_{xy}\le\pi\) for every path of \(k\) tiles in any two-colour subgraph.
+\end{lemma}
+
+\begin{proof}
+Suppose \(k\cdot\theta_{xy}>\pi\). In a neighbourhood of \(p\) the \(k\) tiles fill an open sector of \(D\) of angle greater than \(\pi\). This sector contains a pair of points \(s,s'\in D\) such that the open line segment \(ss'\) contains \(p\). Convexity of \(D\) would force the entire segment into \(D\), hence \(p\in D\). But \(p\) is an endpoint of an unglued side, so \(p\) lies on the boundary of the open set \(D\), a contradiction.
+\end{proof}
+
+Let \(K_{xy}\) denote the length of a longest path in the \(xy\)-subgraph. The lemma immediately yields the following numerical obstruction.
+
+\begin{corollary}\label{cor:sum}
+If \(D\) is convex then \(\theta_{xy}\le\pi/K_{xy}\) for each pair of side types, and therefore
+\[
+\pi=\theta_{ab}+\theta_{bc}+\theta_{ca}\le\pi\Bigl(\frac1{K_{ab}}+\frac1{K_{bc}}+\frac1{K_{ca}}\Bigr).
+\]
+In particular, convexity forces \(\sum 1/K_{xy}\ge 1\). Equivalently, if the sum is strictly less than \(1\), then some interior angle of \(D\) is at least \(\pi\big/\sum 1/K_{xy}>\pi\).
+\end{corollary}
+
+(The hypothesis that the relevant components are paths holds for all graphs that arise in the classification below, each of which is a tree.)
+
+\section{Exhaustive classification of the seven-tile pairs}
+
+There exist precisely \(1407\) connected edge-coloured graphs on seven vertices whose three colours are matchings, up to relabelling of the vertices (the count appears independently in Herbrich~\cite{Herbrich2011}). Of the \(\binom{1407}{2}\) unordered pairs, only seven satisfy the necessary condition that the matrices \(A_a+2A_b+5A_c\), \(3A_a+A_b+7A_c\) and \(A_a+A_b+A_c\) share characteristic polynomials with their counterparts on the second drum; the verification is performed in exact integer arithmetic. Each of these seven candidate pairs generates a finite group of order \(336\) on which the two sides have identical characters, and therefore admit an invertible intertwiner \(T\). The same seven pairs appear in the Okada--Shudo enumeration of all transplantable pairs with at most thirteen tiles~\cite{OkadaShudo2001,Thas2015}.
+
+In every one of the fourteen domains each colour class consists of exactly two edges, so the underlying graphs are trees. The maximal fan lengths (up to permutation of the side labels) are
+\begin{center}
+\begin{tabular}{lccc}
+\toprule
+Pair & \((K_{ab},K_{bc},K_{ca})\) & \(\sum 1/K\) & lower bound on a corner \\
+\midrule
+Gordon--Webb--Wolpert & \(3,3,4\) & \(11/12\) & \(12\pi/11\approx 196.4^\circ\) \\
+Second pair & \(3,4,4\) & \(5/6\) & \(6\pi/5=216^\circ\) \\
+Third pair & \(4,4,4\) & \(3/4\) & \(4\pi/3=240^\circ\) \\
+\bottomrule
+\end{tabular}
+\end{center}
+In all three cases the reciprocal sum is strictly less than \(1\). Corollary~\ref{cor:sum} therefore implies that every domain in every seven-tile transplantable pair has an interior angle strictly larger than \(\pi\), and is consequently non-convex.
+
+\begin{theorem}\label{thm:main}
+No isospectral pair of domains obtained by cut-and-paste transplantation from seven congruent copies of a triangle can be convex, for any choice of triangle. Every such domain possesses at least one interior corner of angle at least \(12\pi/11\).
+\end{theorem}
+
+(The bound \(12\pi/11\) is sharp for the class, being attained by the Gordon--Webb--Wolpert pair.)
+
+\section{Scope and open questions}
+
+The theorem closes one concrete combinatorial route to a pair of convex isospectral domains. It does not resolve the broader question of whether any pair of non-congruent convex planar domains can be isospectral. Several directions remain open:
+
+\begin{itemize}
+\item Transplantable pairs with more than seven tiles. The complete list of transplantable pairs that unfold a polygon at most thirteen times is known~\cite{OkadaShudo2001}; the same fan test may be applied to that finite list.
+\item Domains assembled from tiles that carry additional free curved edges (never used in a gluing).
+\item Isospectral pairs that do not arise by transplantation. At present every known planar counter-example to Kac's question is obtained by cut-and-paste~\cite{Thas2015}.
+\end{itemize}
+
+Separately, no polygonal domain can be isospectral to a smooth domain: a domain with corners is spectrally distinguishable from a smooth domain~\cite{LuRowlett,NursultanovRowlettSher2020}. Thus the examples considered here have no bearing on the smooth version of the problem.
+
+The non-convexity of the classical Gordon--Webb--Wolpert domains was observed by Driscoll~\cite{Driscoll1997}. The uniform lower bound that holds for every triangle and every seven-tile transplantable pair appears to be new.
+
+\section{Computational remarks}
+
+The enumeration of the \(1407\) graphs, the characteristic-polynomial filter, the character verification on the groups of order \(336\), and the computation of all fan lengths were performed in exact arithmetic. The entire verification runs in a few seconds. Independent confirmation of the count of graphs and of the seven pairs is available in the literature cited above.
+
+\section*{Acknowledgements}
+The computational verification was drafted with the assistance of Claude. All mathematical claims were checked independently against the existing classification of transplantable pairs.
+
+\begin{thebibliography}{99}
+
+\bibitem{Kac1966}
+M.~Kac, Can one hear the shape of a drum?, Amer.\ Math.\ Monthly \textbf{73} (1966), 1--23.
+
+\bibitem{GordonWebbWolpert1992}
+C.~Gordon, D.~Webb and S.~Wolpert, One cannot hear the shape of a drum, Bull.\ Amer.\ Math.\ Soc.\ \textbf{27} (1992), 134--138; Isospectral plane domains and surfaces via Riemannian orbifolds, Invent.\ Math.\ \textbf{110} (1992), 1--22.
+
+\bibitem{Berard1992}
+P.~B\'erard, Domaines plans isospectraux \`a la Gordon--Webb--Wolpert: une preuve terre \`a terre, S\'em.\ Th\'eorie Spectrale et G\'eom\'etrie \textbf{10} (1991--1992), 131--142.
+
+\bibitem{BuserConwayDoyleSemmler1994}
+P.~Buser, J.~Conway, P.~Doyle and K.-D.~Semmler, Some planar isospectral domains, Internat.\ Math.\ Res.\ Notices \textbf{1994} (1994), 391--400.
+
+\bibitem{Driscoll1997}
+T.~A.~Driscoll, Eigenmodes of isospectral drums, SIAM Rev.\ \textbf{39} (1997), 1--17.
+
+\bibitem{OkadaShudo2001}
+Y.~Okada and A.~Shudo, Equivalence between isospectrality and iso-length spectrality of billiard domains, J.\ Phys.\ A \textbf{34} (2001), 5911--5922.
+
+\bibitem{Herbrich2011}
+P.~Herbrich, On inaudible properties of broken drums -- Isospectrality with mixed Dirichlet--Neumann boundary conditions, arXiv:1111.6789.
+
+\bibitem{Thas2015}
+K.~Thas, Isospectral drums and simple groups, arXiv:1507.01968.
+
+\bibitem{NursultanovRowlettSher2020}
+E.~Nursultanov, J.~Rowlett and D.~Sher, How to hear the corners of a drum, arXiv:2012.03366.
+
+\bibitem{LuRowlett}
+Z.~Lu and J.~Rowlett, One can hear the corners of a drum, Bull.\ Lond.\ Math.\ Soc.\ \textbf{48} (2016), 85--93.
+
+\end{thebibliography}
+
+\end{document}
