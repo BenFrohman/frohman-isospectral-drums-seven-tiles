@@ -5,12 +5,103 @@ on:
     branches: [ main ]
   pull_request:
     branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
-      - uses: leanprover/lean-action@v1
+
+      - name: Install elan (toolchain from lean-toolchain)
+        run: |
+          set -euo pipefail
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o elan-init.sh
+          bash elan-init.sh -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Toolchain info
+        run: |
+          set -euo pipefail
+          cat lean-toolchain
+          lean --version
+          lake --version
+
+      - name: Fetch Mathlib cache
+        run: |
+          set -euo pipefail
+          lake exe cache get
+
+      - name: lake build
+        run: |
+          set -euo pipefail
+          lake build 2>&1 | tee build.log
+          if grep -nE "declaration uses 'sorry'" build.log; then
+            echo "::error::build log reports a declaration using sorry"
+            exit 1
+          fi
+
+      - name: Forbidden-token scan (every project .lean file)
+        run: |
+          set -euo pipefail
+          # Every .lean file in the repository; only the Lake dependency directory
+          # (.lake/, i.e. Mathlib and its dependencies) is outside the project.
+          mapfile -t files < <(find . -name '*.lean' -not -path './.lake/*' | sort)
+          printf 'scanning %s\n' "${files[@]}"
+          [ "${#files[@]}" -gt 0 ]
+          status=0
+          if grep -nE '(^|[^A-Za-z0-9_.])(sorry|admit|native_decide)([^A-Za-z0-9_]|$)' "${files[@]}"; then
+            echo "::error::forbidden token (sorry / admit / native_decide) found"
+            status=1
+          fi
+          if grep -nE '^[[:space:]]*(@\[[^]]*\][[:space:]]*)?((private|protected|noncomputable|unsafe)[[:space:]]+)*(axiom|opaque)[[:space:]]' "${files[@]}"; then
+            echo "::error::custom axiom / opaque declaration found"
+            status=1
+          fi
+          if grep -nE 'implemented_by|extern|decide[[:space:]]*:=[[:space:]]*true|Lean\.ofReduceBool|trustCompiler' "${files[@]}"; then
+            echo "::error::trusted-code escape hatch found"
+            status=1
+          fi
+          exit $status
+
+      - name: Print axioms and require the standard ones only
+        run: |
+          set -euo pipefail
+          lake env lean scripts/Axioms.lean 2>&1 | tee axioms.log
+          python3 - <<'PY'
+          import re, sys
+          text = open("axioms.log").read()
+          allowed = {"propext", "Classical.choice", "Quot.sound"}
+          expected = [l.split()[2] for l in open("scripts/Axioms.lean") if l.startswith("#print axioms")]
+          ok = True
+          for name in expected:
+              m = re.search(r"'" + re.escape(name) + r"' (depends on axioms: \[([^\]]*)\]|does not depend on any axioms)", text)
+              if not m:
+                  print(f"::error::no #print axioms output for {name}")
+                  ok = False
+                  continue
+              axs = {a.strip() for a in (m.group(2) or "").replace("\n", " ").split(",") if a.strip()}
+              bad = axs - allowed
+              print(f"{name}: {sorted(axs)}")
+              if bad:
+                  print(f"::error::{name} uses non-standard axioms {sorted(bad)}")
+                  ok = False
+          if "error" in text.lower():
+              print("::error::lean reported an error while printing axioms")
+              ok = False
+          sys.exit(0 if ok else 1)
+          PY
+
+      - name: Upload logs
+        if: always()
+        uses: actions/upload-artifact@v4
         with:
-          lean-version: 'leanprover/lean4:v4.12.0'
+          name: lean-logs
+          path: |
+            build.log
+            axioms.log
+          if-no-files-found: ignore
