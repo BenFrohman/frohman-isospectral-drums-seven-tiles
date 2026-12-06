@@ -16,3 +16,4 @@ require mathlib from git
 @[default_target]
 lean_lib Frohman where
   roots := #[`Frohman]
+  globs := #[.one `Frohman, .submodules `Frohman]

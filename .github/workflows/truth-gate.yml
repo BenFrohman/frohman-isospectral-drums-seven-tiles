@@ -1,0 +1,27 @@
+name: truth-gate
+
+# Truth Gate: red on a failed lake build, a missing Semantics module, an aliased or rfl
+# correspondence, sorry/admit/native_decide, nonstandard axioms, or a statement/paper hash mismatch.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  truth-gate:
+    name: Truth Gate (semantics lock)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
+            | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Verify lock
+        run: bash scripts/verify-lock.sh

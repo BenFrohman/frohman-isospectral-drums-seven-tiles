@@ -16,4 +16,4 @@ jobs:
           use-mathlib-cache: true
       - name: Scan for sorry / admit / native_decide / axioms
         run: |
-          if grep -nE '\b(sorry|admit|native_decide)\b|^axiom ' Frohman.lean | grep -v '^\s*[0-9]*:\s*--' | grep -vE '`(sorry|admit|native_decide)`'; then exit 1; fi
+          if grep -nE '\b(sorry|admit|native_decide)\b|^axiom ' Frohman.lean Frohman/*.lean | grep -v '^\s*[0-9]*:\s*--' | grep -vE '`(sorry|admit|native_decide)`'; then exit 1; fi

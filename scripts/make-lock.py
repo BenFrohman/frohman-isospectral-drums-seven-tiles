@@ -1,0 +1,35 @@
+#!/usr/bin/env python3
+# Copyright (c) 2026 Benjamin Stanley Frohman. All rights reserved.
+# Released under Apache 2.0 license as described in the file LICENSE.
+# Authors: Benjamin Stanley Frohman
+"""Regenerate truth-gate.lock.json from the sources. Changing a locked statement needs the author's approval."""
+import hashlib, json, re, subprocess, sys
+sha = lambda b: hashlib.sha256(b).hexdigest()
+sem = open("Frohman/Semantics.lean", encoding="utf-8").read()
+def block(kind, name):
+    m = re.search(r"^(%s %s\b.*?)(?=^\S|\Z)" % (kind, re.escape(name)), sem, re.S | re.M)
+    assert m, name
+    return m.group(1).rstrip() + "\n"
+region = re.search(r"-- BEGIN PAPER TRANSCRIPTION\n(.*?)-- END PAPER TRANSCRIPTION", sem, re.S).group(1)
+paper = "frohman_isospectral_drums.tex"
+mf = json.load(open("lake-manifest.json"))
+mathlib = [p["rev"] for p in mf["packages"] if p["name"] == "mathlib"][0]
+lock = {
+ "schema": 1, "repo": "BenFrohman/frohman-isospectral-drums-seven-tiles",
+ "toolchain": open("lean-toolchain").read().strip(), "mathlib": mathlib,
+ "approver": {"name": "Frohman, Benjamin Stanley",
+   "status": "PENDING AUTHOR REVIEW of the transcription",
+   "note": "Author approved creating this lock (t470u, 'Ok!') but has not signed off on the paper_claim transcription."},
+ "standard_axioms": ["propext", "Classical.choice", "Quot.sound"],
+ "paperClaim": {"sourceSha256": sha(block("def", "paper_claim").encode()),
+   "transcriptionRegionSha256": sha(region.encode()),
+   "provenance": {"paper": paper, "sha256": sha(open(paper, "rb").read()),
+     "section": "Part A: Definitions 1-2, Lemma 1, Corollary 1, Proposition 1",
+     "quote": json.load(open("scripts/quotes.json", encoding="utf-8"))}},
+ "formalClaim": {"sourceSha256": sha(block("def", "formal_claim").encode())},
+ "correspondence": {"sourceSha256": sha(block("theorem", "intended_correspondence").encode())},
+ "publicTheorem": {"sourceSha256": sha(block("theorem", "paper_claim_holds").encode())},
+ "not_locked": "Theorem 1 (enumeration + tile gluing) is not formalised and is not part of this lock.",
+}
+json.dump(lock, open("truth-gate.lock.json", "w"), indent=2, ensure_ascii=False); open("truth-gate.lock.json", "a").write("\n")
+print("wrote truth-gate.lock.json")
