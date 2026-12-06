@@ -13,4 +13,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: leanprover/lean-action@v1
         with:
-          lean-version: 'leanprover/lean4:v4.12.0'
+          use-mathlib-cache: true
+      - name: Scan for sorry / admit / native_decide / axioms
+        run: |
+          if grep -nE '\b(sorry|admit|native_decide)\b|^axiom ' Frohman.lean | grep -v '^\s*[0-9]*:\s*--' | grep -vE '`(sorry|admit|native_decide)`'; then exit 1; fi
