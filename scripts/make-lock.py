@@ -12,8 +12,7 @@ def block(kind, name):
     return m.group(1).rstrip() + "\n"
 region = re.search(r"-- BEGIN PAPER TRANSCRIPTION\n(.*?)-- END PAPER TRANSCRIPTION", sem, re.S).group(1)
 paper = "frohman_isospectral_drums.tex"
-mf = json.load(open("lake-manifest.json"))
-mathlib = [p["rev"] for p in mf["packages"] if p["name"] == "mathlib"][0]
+mathlib = re.search(r'name = "mathlib"\ngit = "[^"]*"\nrev = "([^"]*)"', open("lakefile.toml").read()).group(1)
 lock = {
  "schema": 1, "repo": "BenFrohman/frohman-isospectral-drums-seven-tiles",
  "toolchain": open("lean-toolchain").read().strip(), "mathlib": mathlib,

@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "repo": "BenFrohman/frohman-isospectral-drums-seven-tiles",
-  "toolchain": "leanprover/lean4:v4.14.0",
-  "mathlib": "4bbdccd9c5f862bf90ff12f0a9e2c8be032b9a84",
+  "toolchain": "leanprover/lean4:v4.22.0",
+  "mathlib": "v4.22.0",
   "approver": {
     "name": "Frohman, Benjamin Stanley",
     "status": "PENDING AUTHOR REVIEW of the transcription",
@@ -14,27 +14,27 @@
     "Quot.sound"
   ],
   "paperClaim": {
-    "sourceSha256": "fba9fc3f91209e044aee994d1f3d082a03a04728e95dc9707e555d89f4b3d248",
-    "transcriptionRegionSha256": "4ca74f123d630ec9eb6696b03ee00d65044f5f36b02f8aae1f81abcd51a795c2",
+    "sourceSha256": "0af7bd1244db9d2c7a9409f15b0801223488a37f044520818cf8a7800e16d983",
+    "transcriptionRegionSha256": "d18d3a324650b4f9bdbe32368c9884a102d7c1f1e567ea551db63e11805569e5",
     "provenance": {
       "paper": "frohman_isospectral_drums.tex",
-      "sha256": "ae258538dbfd1be3bceb2653921043912b680c084738e6bfec6e592e8b9c6168",
+      "sha256": "9e849623991d2ddcc47e4efd35c79e0e7fd958c0fc7b10f245660629fb6cc4cd",
       "section": "Part A: Definitions 1-2, Lemma 1, Corollary 1, Proposition 1",
       "quote": [
         "Let \\(D\\subset\\mathbb{C}\\) be open and convex, let \\(p\\in\\partial D\\), let \\(k\\) be a natural number, \\(\\theta,\\varphi_0\\in\\mathbb{R}\\) and \\(\\varepsilon>0\\). If \\(S(p,\\varphi_0,k\\theta,\\varepsilon)\\subseteq D\\), then \\(k\\theta\\le\\pi\\).",
         "Let \\(D\\subset\\mathbb{C}\\) be open. Let \\(\\theta_{ab},\\theta_{bc},\\theta_{ca}>0\\) with \\(\\theta_{ab}+\\theta_{bc}+\\theta_{ca}=\\pi\\), let \\(K_{ab},K_{bc},K_{ca}\\ge1\\) be integers, and suppose \\(D\\) has a \\(K_{xy}\\)-fan corner of angle \\(\\theta_{xy}\\) for each of \\(xy=ab,bc,ca\\). Put \\(\\Sigma=\\frac1{K_{ab}}+\\frac1{K_{bc}}+\\frac1{K_{ca}}\\).",
         "\\item[(i)] If \\(D\\) is convex, then \\(\\theta_{xy}\\le\\pi/K_{xy}\\) for each pair, \\(\\pi\\le\\pi\\Sigma\\), and \\(\\Sigma\\ge1\\).",
-        "\\item[(ii)] (No convexity assumed.) If \\(\\Sigma<1\\), then there are \\(p\\in\\partial D\\), \\(\\varphi_0\\in\\mathbb{R}\\), \\(\\varepsilon>0\\) and \\(\\alpha\\in\\mathbb{R}\\) with \\(D\\cap B(p,\\varepsilon)=S(p,\\varphi_0,\\alpha,\\varepsilon)\\), \\(\\alpha\\ge\\pi/\\Sigma\\) and \\(\\alpha>\\pi\\).",
-        "In the setting of Corollary~\\ref{cor:sum}, suppose \\((K_{ab},K_{bc},K_{ca})\\) is one of \\((3,3,4),(3,4,3),(4,3,3),(3,4,4),(4,3,4),(4,4,3),(4,4,4)\\). Then \\(\\Sigma\\in\\{11/12,\\,5/6,\\,3/4\\}\\), there are \\(p\\in\\partial D\\), \\(\\varphi_0\\), \\(\\varepsilon>0\\) and \\(\\alpha\\ge12\\pi/11\\) with \\(\\alpha>\\pi\\) and \\(D\\cap B(p,\\varepsilon)=S(p,\\varphi_0,\\alpha,\\varepsilon)\\), and \\(D\\) is not convex.",
+        "\\item[(ii)] (No convexity assumed.) If \\(\\Sigma<1\\), then there are \\(p\\in\\partial D\\), \\(\\varphi_0\\in\\mathbb{R}\\), \\(\\varepsilon>0\\) and \\(\\alpha\\in\\mathbb{R}\\) with \\(S(p,\\varphi_0,\\alpha,\\varepsilon)\\subseteq D\\), \\(\\alpha\\ge\\pi/\\Sigma\\) and \\(\\alpha>\\pi\\).",
+        "In the setting of Corollary~\\ref{cor:sum} (open \\(D\\), angles \\(\\theta_{xy}>0\\) summing to \\(\\pi\\), and a \\(K_{xy}\\)-fan corner of angle \\(\\theta_{xy}\\) for each pair), suppose \\((K_{ab},K_{bc},K_{ca})\\) is one of \\((3,3,4),(3,4,3),(4,3,3),(3,4,4),(4,3,4),(4,4,3),(4,4,4)\\). Then \\(D\\) is not convex, and there are \\(p\\in\\partial D\\), \\(\\varphi_0\\), \\(\\varepsilon>0\\) and \\(\\alpha\\ge12\\pi/11\\) with \\(S(p,\\varphi_0,\\alpha,\\varepsilon)\\subseteq D\\).",
         "Let \\(D\\subset\\mathbb{C}\\) be open, \\(\\theta>0\\) and \\(K\\ge1\\) an integer. \\(D\\) has a \\emph{\\(K\\)-fan corner of angle \\(\\theta\\)} if there are a boundary point \\(p\\in\\partial D\\), a direction \\(\\varphi_0\\in\\mathbb{R}\\) and \\(\\varepsilon>0\\) such that"
       ]
     }
   },
   "formalClaim": {
-    "sourceSha256": "0da6a4164bfd31d405a96b03499bc287b7cb85c9d223c12d6249354c4beeae24"
+    "sourceSha256": "1498e81843fd7293eaab2f53f379861c73b8738c94587e69a8104158c5134f22"
   },
   "correspondence": {
-    "sourceSha256": "19742d3e92b80a500c488436ad4e1e1003a2a8a5a18c5a1185c7add69669f272"
+    "sourceSha256": "4e0d856fb106675468a4d04e5d048aebe9390e7283bbea4fb5bc9df9968cc076"
   },
   "publicTheorem": {
     "sourceSha256": "383781d12de29ff5cd3b404f3933128f499c9335c9e0282b767dae10e3195d5c"

@@ -31,7 +31,7 @@ Email: frohmanbenjamin@gmail.com}
 \maketitle
 
 \begin{abstract}
-We study whether an isospectral pair of planar polygons built by cut-and-paste transplantation from seven congruent copies of a triangle can consist of convex domains. Part~A of this note contains the results that are kernel-checked in Lean~4 (Lemma~\ref{lem:corner}, Corollary~\ref{cor:sum}, Proposition~\ref{prop:geom}): if a boundary vertex of a convex domain carries a fan of tiles whose total angle exceeds \(\pi\), we get a contradiction, and if the reciprocals of the longest fan lengths sum to less than \(1\), some corner exceeds \(\pi\). Part~B states Theorem~\ref{thm:main}: for non-congruent pairs of embedded domains neither domain is convex and each has an interior corner of angle at least \(12\pi/11\). Theorem~\ref{thm:main} is \emph{not} kernel-proved: it rests on a computational classification of the seven-tile pairs (not formalised and not re-verified in this note) and on the embeddedness of the unfolded domains. The note closes one concrete route to a convex isospectral pair and leaves open the broader question of convex counter-examples to Kac's problem.
+We study whether an isospectral pair of planar polygons built by cut-and-paste transplantation from seven congruent copies of a triangle can consist of convex domains. Part~A of this note contains the results that are kernel-checked in Lean~4 (Lemma~\ref{lem:corner}, Corollary~\ref{cor:sum}, Proposition~\ref{prop:geom}, the last one conditional): if a boundary vertex of a convex domain carries a fan of tiles whose total angle exceeds \(\pi\), we get a contradiction, and if the reciprocals of the longest fan lengths sum to less than \(1\), some corner exceeds \(\pi\). Part~B states Theorem~\ref{thm:main}: for non-congruent pairs of embedded domains neither domain is convex and each has an interior corner of angle at least \(12\pi/11\). Theorem~\ref{thm:main} is \emph{not} kernel-proved: it rests on a computational classification of the seven-tile pairs (not formalised and not re-verified in this note) and on the embeddedness of the unfolded domains. The note closes one concrete route to a convex isospectral pair and leaves open the broader question of convex counter-examples to Kac's problem.
 \end{abstract}
 
 \section{Introduction}
@@ -61,7 +61,7 @@ The paper is organised by provenance. Part~A (Section~\ref{sec:lean}): results k
 
 \section*{Part A. Results kernel-checked in Lean}\label{sec:lean}
 
-The statements below are transcribed in \texttt{Frohman/Geometry.lean} and \texttt{Frohman/Semantics.lean} of the repository \texttt{BenFrohman/frohman-isospectral-drums-seven-tiles}; the proofs in Lean use only the axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. Tiles and their gluing are \emph{not} modelled in Lean: the fan structure at a vertex enters only through the hypotheses of Definition~\ref{def:fan}.
+The statements below are proved in \texttt{Frohman.lean} (\texttt{corner\_lemma}, \texttt{one\_le\_recipSum\_of\_fans\_le\_pi}, \texttt{exists\_corner\_ge\_pi\_div\_recipSum}, \texttt{corner\_bound\_of\_certified}, \texttt{frohman\_theorem}) and \texttt{Frohman/Paper.lean} (\texttt{corollary\_one\_convex}, \texttt{corollary\_one\_corner}) of the repository \texttt{BenFrohman/frohman-isospectral-drums-seven-tiles}, and locked against independent transcriptions in \texttt{Frohman/Semantics.lean}. The Lean proofs use only the axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. Tiles and their gluing are \emph{not} modelled in Lean: the fan structure at a vertex enters only through the hypotheses of Definition~\ref{def:fan}.
 
 \begin{definition}[open sector]\label{def:sector}
 For \(p\in\mathbb{C}\), \(\varphi_0,\alpha\in\mathbb{R}\) and \(\varepsilon>0\) let
@@ -73,9 +73,9 @@ S(p,\varphi_0,\alpha,\varepsilon)=\{\,p+re^{i\varphi}\;:\;0<r<\varepsilon,\ \var
 \begin{definition}[fan corner]\label{def:fan}
 Let \(D\subset\mathbb{C}\) be open, \(\theta>0\) and \(K\ge1\) an integer. \(D\) has a \emph{\(K\)-fan corner of angle \(\theta\)} if there are a boundary point \(p\in\partial D\), a direction \(\varphi_0\in\mathbb{R}\) and \(\varepsilon>0\) such that
 \[
-D\cap B(p,\varepsilon)=S(p,\varphi_0,K\theta,\varepsilon).
+S(p,\varphi_0,K\theta,\varepsilon)\subseteq D.
 \]
-Geometric meaning: a connected component of the two-colour subgraph for the side types \(x,y\) is a path of \(K\) tiles, each with angle \(\theta=\theta_{xy}\) at the common vertex \(p\); its two extreme sides are unglued, so \(p\in\partial D\); and, the tiles being embedded, the domain near \(p\) is exactly the sector they fill, of opening \(K\theta\).
+Geometric meaning: a connected component of the two-colour subgraph for the side types \(x,y\) is a path of \(K\) tiles, each with angle \(\theta=\theta_{xy}\) at the common vertex \(p\); its two extreme sides are unglued, so \(p\in\partial D\); and, the tiles being embedded, the domain near \(p\) contains (indeed equals) the sector they fill, of opening \(K\theta\). Only the containment is used.
 \end{definition}
 
 \begin{lemma}[corner lemma]\label{lem:corner}
@@ -101,25 +101,31 @@ Suppose \(k\theta>\pi\).
 Let \(D\subset\mathbb{C}\) be open. Let \(\theta_{ab},\theta_{bc},\theta_{ca}>0\) with \(\theta_{ab}+\theta_{bc}+\theta_{ca}=\pi\), let \(K_{ab},K_{bc},K_{ca}\ge1\) be integers, and suppose \(D\) has a \(K_{xy}\)-fan corner of angle \(\theta_{xy}\) for each of \(xy=ab,bc,ca\). Put \(\Sigma=\frac1{K_{ab}}+\frac1{K_{bc}}+\frac1{K_{ca}}\).
 \begin{enumerate}
 \item[(i)] If \(D\) is convex, then \(\theta_{xy}\le\pi/K_{xy}\) for each pair, \(\pi\le\pi\Sigma\), and \(\Sigma\ge1\).
-\item[(ii)] (No convexity assumed.) If \(\Sigma<1\), then there are \(p\in\partial D\), \(\varphi_0\in\mathbb{R}\), \(\varepsilon>0\) and \(\alpha\in\mathbb{R}\) with \(D\cap B(p,\varepsilon)=S(p,\varphi_0,\alpha,\varepsilon)\), \(\alpha\ge\pi/\Sigma\) and \(\alpha>\pi\).
+\item[(ii)] (No convexity assumed.) If \(\Sigma<1\), then there are \(p\in\partial D\), \(\varphi_0\in\mathbb{R}\), \(\varepsilon>0\) and \(\alpha\in\mathbb{R}\) with \(S(p,\varphi_0,\alpha,\varepsilon)\subseteq D\), \(\alpha\ge\pi/\Sigma\) and \(\alpha>\pi\).
 \end{enumerate}
 \end{corollary}
 
-\begin{proof}[Proof (follows \texttt{Frohman.corollary\_sum})]
-(i) Each fan corner gives \(S(p_{xy},\varphi_{xy},K_{xy}\theta_{xy},\varepsilon_{xy})=D\cap B(p_{xy},\varepsilon_{xy})\subseteq D\), so Lemma~\ref{lem:corner} gives \(K_{xy}\theta_{xy}\le\pi\), that is \(\theta_{xy}\le\pi/K_{xy}\). Adding the three inequalities and using \(\sum\theta_{xy}=\pi\) gives \(\pi\le\pi\Sigma\); dividing by \(\pi>0\) gives \(\Sigma\ge1\).
+\begin{proof}[Proof (follows \texttt{Frohman.corollary\_one\_convex} and \texttt{Frohman.corollary\_one\_corner})]
+(i) Each fan corner gives \(S(p_{xy},\varphi_{xy},K_{xy}\theta_{xy},\varepsilon_{xy})\subseteq D\), so Lemma~\ref{lem:corner} gives \(K_{xy}\theta_{xy}\le\pi\), that is \(\theta_{xy}\le\pi/K_{xy}\). Adding the three inequalities and using \(\sum\theta_{xy}=\pi\) gives \(\pi\le\pi\Sigma\); dividing by \(\pi>0\) gives \(\Sigma\ge1\).
 
-(ii) Put \(\alpha_{xy}=K_{xy}\theta_{xy}\); then \(\sum\alpha_{xy}/K_{xy}=\pi\). If all three \(\alpha_{xy}<\pi/\Sigma\), then \(\sum\alpha_{xy}/K_{xy}<(\pi/\Sigma)\Sigma=\pi\), a contradiction. So some \(\alpha_{xy}\ge\pi/\Sigma\), and the corresponding fan corner has \(D\cap B(p,\varepsilon)=S(p,\varphi_0,\alpha_{xy},\varepsilon)\). Since \(0<\Sigma<1\), \(\pi/\Sigma>\pi\).
+(ii) Put \(\alpha_{xy}=K_{xy}\theta_{xy}\); then \(\sum\alpha_{xy}/K_{xy}=\pi\). If all three \(\alpha_{xy}<\pi/\Sigma\), then \(\sum\alpha_{xy}/K_{xy}<(\pi/\Sigma)\Sigma=\pi\), a contradiction. So some \(\alpha_{xy}\ge\pi/\Sigma\), and the corresponding fan corner gives \(S(p,\varphi_0,\alpha_{xy},\varepsilon)\subseteq D\). Since \(0<\Sigma<1\), \(\pi/\Sigma>\pi\).
 \end{proof}
 
-\begin{proposition}[geometric step]\label{prop:geom}
-In the setting of Corollary~\ref{cor:sum}, suppose \((K_{ab},K_{bc},K_{ca})\) is one of \((3,3,4),(3,4,3),(4,3,3),(3,4,4),(4,3,4),(4,4,3),(4,4,4)\). Then \(\Sigma\in\{11/12,\,5/6,\,3/4\}\), there are \(p\in\partial D\), \(\varphi_0\), \(\varepsilon>0\) and \(\alpha\ge12\pi/11\) with \(\alpha>\pi\) and \(D\cap B(p,\varepsilon)=S(p,\varphi_0,\alpha,\varepsilon)\), and \(D\) is not convex.
+\begin{proposition}[conditional geometric step]\label{prop:geom}
+In the setting of Corollary~\ref{cor:sum} (open \(D\), angles \(\theta_{xy}>0\) summing to \(\pi\), and a \(K_{xy}\)-fan corner of angle \(\theta_{xy}\) for each pair), suppose \((K_{ab},K_{bc},K_{ca})\) is one of \((3,3,4),(3,4,3),(4,3,3),(3,4,4),(4,3,4),(4,4,3),(4,4,4)\). Then \(D\) is not convex, and there are \(p\in\partial D\), \(\varphi_0\), \(\varepsilon>0\) and \(\alpha\ge12\pi/11\) with \(S(p,\varphi_0,\alpha,\varepsilon)\subseteq D\).
 \end{proposition}
 
-\begin{proof}[Proof (follows \texttt{Frohman.corner\_ge\_of\_certified\_fans})]
-For the seven triples, \(\Sigma\) is \(11/12\), \(5/6\) or \(3/4\) respectively (direct arithmetic), so \(0<\Sigma\le11/12<1\) and \(\pi/\Sigma\ge12\pi/11\). Corollary~\ref{cor:sum}(ii) gives the corner with \(\alpha\ge\pi/\Sigma\ge12\pi/11>\pi\). If \(D\) were convex, Corollary~\ref{cor:sum}(i) would give \(\Sigma\ge1\), contradicting \(\Sigma<1\).
+This is a \emph{conditional} result: the named hypothesis (fan data whose lengths are one of the seven certified triples) implies the conclusion. In Lean it is \texttt{Frohman.frohman\_theorem} with the hypothesis \texttt{SevenTileCertifiedFans D}. That every domain of every seven-tile transplantable pair carries such fan data is not proved in Lean; see Part~B. It is not Theorem~\ref{thm:main}.
+
+\begin{proof}[Proof (follows \texttt{Frohman.corner\_bound\_of\_certified} and \texttt{Frohman.frohman\_theorem})]
+\begin{enumerate}
+\item Some \(K_{xy}\theta_{xy}\ge12\pi/11\). For \((3,3,4)\) in this order: if all three were \(<12\pi/11\), then \(\theta_{ab},\theta_{bc}<4\pi/11\) and \(\theta_{ca}<3\pi/11\), so \(\sum\theta<\pi\), a contradiction. The other triples are the same computation: \((3,4,4)\) would give \(\sum\theta<(4+3+3)\pi/11\); \((4,4,4)\) would give \(\sum\theta<9\pi/11\); the permutations are identical.
+\item The corresponding fan corner gives \(p\in\partial D\) and \(S(p,\varphi_0,K_{xy}\theta_{xy},\varepsilon)\subseteq D\); put \(\alpha=K_{xy}\theta_{xy}\ge12\pi/11\).
+\item If \(D\) were convex, Lemma~\ref{lem:corner} would give \(\alpha\le\pi<12\pi/11\), a contradiction.\qedhere
+\end{enumerate}
 \end{proof}
 
-\paragraph{What is not in Lean.} Tiles, the colour graphs, the intertwiner condition and the unfolding of a pair into planar domains are not formalised. Theorem~\ref{thm:main} below is therefore not kernel-proved.
+\paragraph{What is not in Lean.} Tiles, the colour graphs, the intertwiner condition and the unfolding of a pair into planar domains are not formalised. Theorem~\ref{thm:main} below is therefore not kernel-proved. The table values \(\sum1/K=11/12,\,5/6,\,3/4\) are kernel-checked arithmetic (\texttt{Frohman.certified\_recip\_sum\_values}), but their attribution to the seven pairs is Part~B.
 
 \section*{Part B. Computational and paper-only claims (not formalised, unverified here)}\label{sec:comp}
 
@@ -145,7 +151,7 @@ The seven pairs also appear in the Okada--Shudo enumeration of transplantable pa
 Let \(D,D'\) be a pair of non-congruent embedded planar polygons obtained by cut-and-paste transplantation from seven congruent copies of a triangle. Then neither \(D\) nor \(D'\) is convex, and each of them has an interior corner of angle at least \(12\pi/11\).
 \end{theorem}
 
-\paragraph{Status of Theorem~\ref{thm:main}.} Its proof combines the enumeration and the fan table above (Part~B, unverified) with Proposition~\ref{prop:geom} (Part~A, Lean-checked), applied to each of the fourteen domains, and it uses that the unfolded domains are embedded. Non-congruent domains have graphs that are not relabellings of each other, so they are covered by the classification of pairs of distinct graphs. The combination is \emph{not} formalised, and Theorem~\ref{thm:main} must not be cited as kernel-proved.
+\paragraph{Status of Theorem~\ref{thm:main}.} Its proof combines the enumeration and the fan table above (Part~B, unverified) with the conditional Proposition~\ref{prop:geom} (Part~A, Lean-checked as an implication), applied to each of the fourteen domains, and it uses that the unfolded domains are embedded. Non-congruent domains have graphs that are not relabellings of each other, so they are covered by the classification of pairs of distinct graphs. The combination is \emph{not} formalised, and Theorem~\ref{thm:main} must not be cited as kernel-proved.
 
 \paragraph{Sharpness.} The value \(12\pi/11\) equals \(\pi/\Sigma\) for \((K_{ab},K_{bc},K_{ca})=(3,3,4)\), and the corner angle \(K_{xy}\theta_{xy}\) equals \(12\pi/11\) for all three corners exactly when the triangle has angles \((4,4,3)\pi/11\). So the bound can be attained only for that triangle. The classical Gordon--Webb--Wolpert domain has corners of \(270^\circ\), so the bound is not attained there. Whether the unfolding of the \((3,3,4)\) pair for the \((4,4,3)\pi/11\) triangle is embedded has not been checked.
 

@@ -28,8 +28,8 @@ rm = re.search(r"-- BEGIN PAPER TRANSCRIPTION\n(.*?)-- END PAPER TRANSCRIPTION",
 if not rm: die("missing-paper-transcription-region")
 region = rm.group(1)
 code = re.sub(r"/-.*?-/", "", region, flags=re.S)
-for bad in [r"formal_claim", r"\bsector\b", r"HasFanCorner", r"recipSum", r"certifiedTriples", r"corner_lemma",
-            r"corollary_sum", r"corner_ge", r"Frohman\.Geometry", r"\bFrohman\."]:
+for bad in [r"formal_claim", r"\bsector\b", r"openSector", r"FanRealization", r"SevenTileCertifiedFans", r"recipSum",
+            r"certifiedTriples", r"corner_lemma", r"corollary_one", r"frohman_theorem", r"\bFrohman\."]:
     if re.search(bad, code): die("alias: paper transcription mentions %s" % bad)
 pc, fc = block("def", "paper_claim"), block("def", "formal_claim")
 ic, tl = block("theorem", "intended_correspondence"), block("theorem", "paper_claim_holds")
@@ -51,13 +51,13 @@ print("static checks: PASS")
 PY
 
 stage "scan: sorry / admit / native_decide / axiom declarations"
-if grep -nE '(^|[^`A-Za-z_])(sorry|admit|native_decide)([^`A-Za-z_]|$)|^axiom ' Frohman.lean Frohman/*.lean AxiomAudit.lean | grep -vE ':\s*(--|[A-Za-z(*]).*`(sorry|admit|native_decide)`'; then reject forbidden-token; fi
+if grep -nE '(^|[^`A-Za-z_])(sorry|admit|native_decide)([^`A-Za-z_]|$)|^axiom ' Frohman.lean Frohman/*.lean scripts/Axioms.lean | grep -vE ':\s*(--|[A-Za-z(*]).*`(sorry|admit|native_decide)`'; then reject forbidden-token; fi
 
 stage "lake build (Mathlib from cache; never rebuilt)"
 lake exe cache get || reject mathlib-cache-get-failed
 lake build || reject lake-build-failed
 stage "axiom audit"
-lake env lean AxiomAudit.lean > /tmp/frohman_axioms.txt 2>&1 || { cat /tmp/frohman_axioms.txt; reject axiom-audit-failed; }
+lake env lean scripts/Axioms.lean > /tmp/frohman_axioms.txt 2>&1 || { cat /tmp/frohman_axioms.txt; reject axiom-audit-failed; }
 cat /tmp/frohman_axioms.txt
 python3 - /tmp/frohman_axioms.txt <<'PY' || reject nonstandard-axioms
 import re, sys
@@ -68,6 +68,6 @@ for l in open(sys.argv[1], encoding="utf-8").read().splitlines():
     else: lines.append(l)
 bad = [l for l in lines if l.strip() and not ok.search(l)]
 print(f"axiom audit: {len(lines)} lines, {len(bad)} not a standard-axiom report")
-sys.exit(1 if bad or len(lines) < 7 else 0)
+sys.exit(1 if bad or len(lines) < 13 else 0)
 PY
 echo "TRUTH GATE PASS (paper_claim transcription: PENDING AUTHOR REVIEW) at $(git rev-parse HEAD 2>/dev/null || echo unknown) toolchain $(cat lean-toolchain)"
