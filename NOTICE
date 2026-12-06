@@ -1,0 +1,7 @@
+frohman-isospectral-drums-seven-tiles
+Copyright (c) 2026 Benjamin Stanley Frohman (ORCID 0009-0006-7068-3718)
+
+The Lean code, scripts and CI configuration are licensed under the Apache License,
+Version 2.0 (see LICENSE). The paper frohman_isospectral_drums.tex and PDFs built
+from it are licensed under the Creative Commons Attribution 4.0 International
+License (CC BY 4.0, see LICENSE-paper). Credit: Benjamin Stanley Frohman.
