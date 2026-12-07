@@ -70,4 +70,4 @@ bad = [l for l in lines if l.strip() and not ok.search(l)]
 print(f"axiom audit: {len(lines)} lines, {len(bad)} not a standard-axiom report")
 sys.exit(1 if bad or len(lines) < 13 else 0)
 PY
-echo "TRUTH GATE PASS (paper_claim transcription: PENDING AUTHOR REVIEW) at $(git rev-parse HEAD 2>/dev/null || echo unknown) toolchain $(cat lean-toolchain)"
+echo "TRUTH GATE PASS (paper_claim transcription approved by Benjamin Stanley Frohman, 2026-12-07) at $(git rev-parse HEAD 2>/dev/null || echo unknown) toolchain $(cat lean-toolchain)"

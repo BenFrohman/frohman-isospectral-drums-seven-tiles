@@ -5,8 +5,12 @@
   "mathlib": "v4.22.0",
   "approver": {
     "name": "Frohman, Benjamin Stanley",
-    "status": "PENDING AUTHOR REVIEW of the transcription",
-    "note": "Author approved creating this lock (t470u, 'Ok!') but has not signed off on the paper_claim transcription."
+    "status": "APPROVED",
+    "approvedBy": "Frohman, Benjamin Stanley",
+    "orcid": "0009-0006-7068-3718",
+    "approvedAt": "2026-12-07",
+    "quote": "go ahead! ... merge it green ... all of it",
+    "note": "Author approved the paper_claim transcription on 2026-12-07 (t473u 'go ahead!', t474u '!', t475u 'merge it green', t476u 'all of it')."
   },
   "standard_axioms": [
     "propext",

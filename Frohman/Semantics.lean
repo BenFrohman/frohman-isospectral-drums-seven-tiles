@@ -34,8 +34,8 @@ non-convexity and a corner of opening at least 12π/11), as in `Frohman.frohman_
 Theorem 1 of the paper (non-congruent pairs; enumeration and tile gluing) is NOT part of this
 lock: it is not formalised and the paper labels it "not kernel-proved".
 
-STATUS: the transcription is PENDING AUTHOR REVIEW.  The author approved creating this lock
-(message t470u, "Ok!") but has not yet signed off on the transcription itself.
+STATUS: the transcription was APPROVED by the author, Frohman, Benjamin Stanley
+(ORCID 0009-0006-7068-3718), on 2026-12-07 (messages t473u 'go ahead!', t475u 'merge it green').
 -/
 
 namespace Frohman.Semantics

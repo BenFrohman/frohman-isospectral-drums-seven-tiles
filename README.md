@@ -26,7 +26,7 @@ Theorem 1 (for non-congruent pairs of embedded domains from seven congruent tria
 
 ## Truth Gate
 
-`Frohman/Semantics.lean` holds `formal_claim`, an independent transcription `paper_claim` of Lemma 1, Corollary 1 and the conditional Proposition 1, and `intended_correspondence : formal_claim ↔ paper_claim`. `truth-gate.lock.json` records hashes and the paper sha256. The transcription is **pending author review**. `bash scripts/verify-lock.sh` runs the gate (CI workflow `truth-gate`). Regenerate the lock with `python3 scripts/make-lock.py` only with the author's approval.
+`Frohman/Semantics.lean` holds `formal_claim`, an independent transcription `paper_claim` of Lemma 1, Corollary 1 and the conditional Proposition 1, and `intended_correspondence : formal_claim ↔ paper_claim`. `truth-gate.lock.json` records hashes and the paper sha256. The transcription was approved by the author, Frohman, Benjamin Stanley (ORCID 0009-0006-7068-3718), on 2026-12-07. `bash scripts/verify-lock.sh` runs the gate (CI workflow `truth-gate`). Regenerate the lock with `python3 scripts/make-lock.py` only with the author's approval.
 
 Rebuild: `lake exe cache get && lake build && lake env lean scripts/Axioms.lean`
 
