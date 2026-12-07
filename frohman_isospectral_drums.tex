@@ -14,6 +14,7 @@
 \newtheorem{corollary}{Corollary}
 \newtheorem{definition}{Definition}
 \newtheorem{remark}{Remark}
+\newtheorem{proposition}{Proposition}
 
 \title{Non-Convexity of Seven-Tile Cut-and-Paste Isospectral Domains}
 
@@ -23,23 +24,23 @@ ORCID: \href{https://orcid.org/0009-0006-7068-3718}{0009-0006-7068-3718}\\
 Email: frohmanbenjamin@gmail.com}
 
 \date{November 26, 2026\\[0.5em]
-\textit{Technical Note}}
+\textit{Technical Note. Released under CC BY 4.0.}}
 
 \begin{document}
 
 \maketitle
 
 \begin{abstract}
-We prove that no isospectral pair of planar domains constructed by cut-and-paste transplantation from seven congruent copies of a triangle can be convex, for any choice of triangle. More precisely, every domain arising in such a pair possesses at least one interior corner of angle at least \(12\pi/11 > \pi\). The argument consists of an elementary geometric lemma controlling fans of tiles about a boundary vertex, combined with an exhaustive exact-arithmetic enumeration of all transplantable pairs on seven tiles. This closes the seven-triangle route to a pair of convex isospectral domains, while leaving open the broader question of the existence of any convex counter-examples to Kac's problem.
+We study whether an isospectral pair of planar polygons built by cut-and-paste transplantation from seven congruent copies of a triangle can consist of convex domains. Part~A of this note contains the results that are kernel-checked in Lean~4 (Lemma~\ref{lem:corner}, Corollary~\ref{cor:sum}, Proposition~\ref{prop:geom}, the last one conditional): if a boundary vertex of a convex domain carries a fan of tiles whose total angle exceeds \(\pi\), we get a contradiction, and if the reciprocals of the longest fan lengths sum to less than \(1\), some corner exceeds \(\pi\). Part~B states Theorem~\ref{thm:main}: for non-congruent pairs of embedded domains neither domain is convex and each has an interior corner of angle at least \(12\pi/11\). Theorem~\ref{thm:main} is \emph{not} kernel-proved: it rests on a computational classification of the seven-tile pairs (not formalised and not re-verified in this note) and on the embeddedness of the unfolded domains. The note closes one concrete route to a convex isospectral pair and leaves open the broader question of convex counter-examples to Kac's problem.
 \end{abstract}
 
 \section{Introduction}
 
 In 1966 Mark Kac asked whether one can hear the shape of a drum: that is, whether the Dirichlet spectrum of the Laplacian on a bounded planar domain determines the domain up to isometry~\cite{Kac1966}. The question was answered in the negative by Gordon, Webb and Wolpert~\cite{GordonWebbWolpert1992}, who produced a pair of non-congruent polygonal domains that are isospectral. Their construction, and all subsequent planar examples, arise from the transplantation method of B\'erard and of Buser--Conway--Doyle--Semmler~\cite{Berard1992,BuserConwayDoyleSemmler1994}: the domains are assembled from congruent copies of a common fundamental tile (here a triangle) by identifying sides via mirror reflection according to a pair of edge-coloured graphs that admit an invertible intertwiner for their reflection matrices.
 
-The classical Gordon--Webb--Wolpert domains are visibly non-convex, each possessing re-entrant corners of \(270^\circ\). Driscoll~\cite{Driscoll1997} noted the presence of these re-entrant corners in the course of high-accuracy numerical computation of the eigenmodes. The purpose of the present note is to establish a uniform and complete obstruction: \emph{no} transplantable pair built from seven triangular tiles can be convex, regardless of the angles of the underlying triangle. The result is obtained by combining a short geometric argument with a finite, fully rigorous computational classification of the seven transplantable pairs.
+The classical Gordon--Webb--Wolpert domains are visibly non-convex, each possessing re-entrant corners of \(270^\circ\). Driscoll~\cite{Driscoll1997} noted the presence of these re-entrant corners in the course of high-accuracy numerical computation of the eigenmodes. The purpose of the present note is to examine whether a transplantable pair built from seven triangular tiles can consist of convex domains, regardless of the angles of the underlying triangle. The note separates what is kernel-checked in Lean (a short geometric argument, Part~A) from what depends on a finite computational classification of the seven transplantable pairs that is not formalised here (Part~B).
 
-\section{Setup and notation}
+\section{Setup, notation and conventions}
 
 Fix a triangle \(T\) with sides labelled \(a\), \(b\), \(c\) and opposite angles \(\theta_{bc}\), \(\theta_{ca}\), \(\theta_{ab}\) respectively, so that
 \[
@@ -53,71 +54,116 @@ T A_x = B_x T\qquad\text{for }x=a,b,c.
 \]
 Transplantability implies isospectrality for the Dirichlet Laplacian: an eigenfunction on the first domain may be cut into its seven pieces on the reference triangle and reassembled, via the linear combination given by \(T\), into an eigenfunction of the same eigenvalue on the second domain (and conversely). The argument is classical~\cite{Berard1992,BuserConwayDoyleSemmler1994}.
 
-\section{The corner lemma}
 
-A connected component of the subgraph formed by edges of two distinct colours \(x\) and \(y\) consists of tiles that all meet at the common vertex \(p\) of sides of types \(x\) and \(y\). When that component is a path of \(k\) tiles, the two extreme sides are unglued, so \(p\) lies on the boundary of \(D\) and the interior angle of \(D\) at \(p\) is exactly \(k\cdot\theta_{xy}\).
+\paragraph{Conventions.} A \emph{domain} \(D\subset\mathbb{C}\cong\mathbb{R}^2\) is the interior of the union of the tiles, hence an open set. Throughout, domains are \emph{embedded planar polygons}: the tiles are glued without overlap, so near a vertex \(p\) the domain is exactly the union of the tiles that meet at \(p\). Whether the unfolding of a given transplantable pair, for a given triangle, is embedded is not checked in this note. Pairs of domains are taken to be \emph{non-congruent}: a domain paired with a congruent copy of itself (for instance, with \(T=I\) and \(B_x=A_x\)) satisfies the intertwiner condition but is not an isospectral pair in Kac's sense, and a strip of seven triangles is convex.
 
-\begin{lemma}\label{lem:corner}
-If \(D\) is convex, then \(k\cdot\theta_{xy}\le\pi\) for every path of \(k\) tiles in any two-colour subgraph.
+The paper is organised by provenance. Part~A (Section~\ref{sec:lean}): results kernel-checked in Lean. Part~B (Section~\ref{sec:comp}): claims that depend on a computation that is not formalised; these are labelled unverified. Part~C (Section~\ref{sec:cited}): cited results.
+
+\section*{Part A. Results kernel-checked in Lean}\label{sec:lean}
+
+The statements below are proved in \texttt{Frohman.lean} (\texttt{corner\_lemma}, \texttt{one\_le\_recipSum\_of\_fans\_le\_pi}, \texttt{exists\_corner\_ge\_pi\_div\_recipSum}, \texttt{corner\_bound\_of\_certified}, \texttt{frohman\_theorem}) and \texttt{Frohman/Paper.lean} (\texttt{corollary\_one\_convex}, \texttt{corollary\_one\_corner}) of the repository \texttt{BenFrohman/frohman-isospectral-drums-seven-tiles}, and locked against independent transcriptions in \texttt{Frohman/Semantics.lean}. The Lean proofs use only the axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. Tiles and their gluing are \emph{not} modelled in Lean: the fan structure at a vertex enters only through the hypotheses of Definition~\ref{def:fan}.
+
+\begin{definition}[open sector]\label{def:sector}
+For \(p\in\mathbb{C}\), \(\varphi_0,\alpha\in\mathbb{R}\) and \(\varepsilon>0\) let
+\[
+S(p,\varphi_0,\alpha,\varepsilon)=\{\,p+re^{i\varphi}\;:\;0<r<\varepsilon,\ \varphi_0<\varphi<\varphi_0+\alpha\,\}.
+\]
+\end{definition}
+
+\begin{definition}[fan corner]\label{def:fan}
+Let \(D\subset\mathbb{C}\) be open, \(\theta>0\) and \(K\ge1\) an integer. \(D\) has a \emph{\(K\)-fan corner of angle \(\theta\)} if there are a boundary point \(p\in\partial D\), a direction \(\varphi_0\in\mathbb{R}\) and \(\varepsilon>0\) such that
+\[
+S(p,\varphi_0,K\theta,\varepsilon)\subseteq D.
+\]
+Geometric meaning: a connected component of the two-colour subgraph for the side types \(x,y\) is a path of \(K\) tiles, each with angle \(\theta=\theta_{xy}\) at the common vertex \(p\); its two extreme sides are unglued, so \(p\in\partial D\); and, the tiles being embedded, the domain near \(p\) contains (indeed equals) the sector they fill, of opening \(K\theta\). Only the containment is used.
+\end{definition}
+
+\begin{lemma}[corner lemma]\label{lem:corner}
+Let \(D\subset\mathbb{C}\) be open and convex, let \(p\in\partial D\), let \(k\) be a natural number, \(\theta,\varphi_0\in\mathbb{R}\) and \(\varepsilon>0\). If \(S(p,\varphi_0,k\theta,\varepsilon)\subseteq D\), then \(k\theta\le\pi\).
 \end{lemma}
 
-\begin{proof}
-Suppose \(k\cdot\theta_{xy}>\pi\). In a neighbourhood of \(p\) the \(k\) tiles fill an open sector of \(D\) of angle greater than \(\pi\). This sector contains a pair of points \(s,s'\in D\) such that the open line segment \(ss'\) contains \(p\). Convexity of \(D\) would force the entire segment into \(D\), hence \(p\in D\). But \(p\) is an endpoint of an unglued side, so \(p\) lies on the boundary of the open set \(D\), a contradiction.
+\begin{remark}
+In particular, if \(D\) is convex and has a \(K\)-fan corner of angle \(\theta\), then \(K\theta\le\pi\). The hypothesis \(p\in\partial D\), that is, that the path is a whole two-colour component whose ends are unglued, cannot be dropped: six equilateral triangles around an interior vertex, together with one further tile glued outside, form a convex hexagon with a flat bump, and the vertex carries a path of \(5\) tiles of total angle \(5\pi/3>\pi\).
+\end{remark}
+
+\begin{proof}[Proof (follows \texttt{Frohman.corner\_lemma})]
+Suppose \(k\theta>\pi\).
+\begin{enumerate}
+\item Put \(\varphi_1=\varphi_0+(k\theta-\pi)/2\) and \(r=\varepsilon/2\), so \(0<r<\varepsilon\).
+\item Since \(k\theta>\pi>0\) we have \(\varphi_0<\varphi_1<\varphi_0+k\theta\) and \(\varphi_0<\varphi_1+\pi<\varphi_0+k\theta\).
+\item Hence \(s=p+re^{i\varphi_1}\) and \(s'=p+re^{i(\varphi_1+\pi)}=p-re^{i\varphi_1}\) both lie in \(S(p,\varphi_0,k\theta,\varepsilon)\subseteq D\).
+\item By convexity the midpoint \(\tfrac12 s+\tfrac12 s'=p\) lies in \(D\).
+\item Since \(D\) is open, \(\partial D=\overline{D}\setminus D\), so \(p\in\partial D\) gives \(p\notin D\). This contradicts step~4.\qedhere
+\end{enumerate}
 \end{proof}
 
-Let \(K_{xy}\) denote the length of a longest path in the \(xy\)-subgraph. The lemma immediately yields the following numerical obstruction.
-
-\begin{corollary}\label{cor:sum}
-If \(D\) is convex then \(\theta_{xy}\le\pi/K_{xy}\) for each pair of side types, and therefore
-\[
-\pi=\theta_{ab}+\theta_{bc}+\theta_{ca}\le\pi\Bigl(\frac1{K_{ab}}+\frac1{K_{bc}}+\frac1{K_{ca}}\Bigr).
-\]
-In particular, convexity forces \(\sum 1/K_{xy}\ge 1\). Equivalently, if the sum is strictly less than \(1\), then some interior angle of \(D\) is at least \(\pi\big/\sum 1/K_{xy}>\pi\).
+\begin{corollary}[fan-sum obstruction]\label{cor:sum}
+Let \(D\subset\mathbb{C}\) be open. Let \(\theta_{ab},\theta_{bc},\theta_{ca}>0\) with \(\theta_{ab}+\theta_{bc}+\theta_{ca}=\pi\), let \(K_{ab},K_{bc},K_{ca}\ge1\) be integers, and suppose \(D\) has a \(K_{xy}\)-fan corner of angle \(\theta_{xy}\) for each of \(xy=ab,bc,ca\). Put \(\Sigma=\frac1{K_{ab}}+\frac1{K_{bc}}+\frac1{K_{ca}}\).
+\begin{enumerate}
+\item[(i)] If \(D\) is convex, then \(\theta_{xy}\le\pi/K_{xy}\) for each pair, \(\pi\le\pi\Sigma\), and \(\Sigma\ge1\).
+\item[(ii)] (No convexity assumed.) If \(\Sigma<1\), then there are \(p\in\partial D\), \(\varphi_0\in\mathbb{R}\), \(\varepsilon>0\) and \(\alpha\in\mathbb{R}\) with \(S(p,\varphi_0,\alpha,\varepsilon)\subseteq D\), \(\alpha\ge\pi/\Sigma\) and \(\alpha>\pi\).
+\end{enumerate}
 \end{corollary}
 
-(The hypothesis that the relevant components are paths holds for all graphs that arise in the classification below, each of which is a tree.)
+\begin{proof}[Proof (follows \texttt{Frohman.corollary\_one\_convex} and \texttt{Frohman.corollary\_one\_corner})]
+(i) Each fan corner gives \(S(p_{xy},\varphi_{xy},K_{xy}\theta_{xy},\varepsilon_{xy})\subseteq D\), so Lemma~\ref{lem:corner} gives \(K_{xy}\theta_{xy}\le\pi\), that is \(\theta_{xy}\le\pi/K_{xy}\). Adding the three inequalities and using \(\sum\theta_{xy}=\pi\) gives \(\pi\le\pi\Sigma\); dividing by \(\pi>0\) gives \(\Sigma\ge1\).
 
-\section{Exhaustive classification of the seven-tile pairs}
+(ii) Put \(\alpha_{xy}=K_{xy}\theta_{xy}\); then \(\sum\alpha_{xy}/K_{xy}=\pi\). If all three \(\alpha_{xy}<\pi/\Sigma\), then \(\sum\alpha_{xy}/K_{xy}<(\pi/\Sigma)\Sigma=\pi\), a contradiction. So some \(\alpha_{xy}\ge\pi/\Sigma\), and the corresponding fan corner gives \(S(p,\varphi_0,\alpha_{xy},\varepsilon)\subseteq D\). Since \(0<\Sigma<1\), \(\pi/\Sigma>\pi\).
+\end{proof}
 
-There exist precisely \(1407\) connected edge-coloured graphs on seven vertices whose three colours are matchings, up to relabelling of the vertices (the count appears independently in Herbrich~\cite{Herbrich2011}). Of the \(\binom{1407}{2}\) unordered pairs, only seven satisfy the necessary condition that the matrices \(A_a+2A_b+5A_c\), \(3A_a+A_b+7A_c\) and \(A_a+A_b+A_c\) share characteristic polynomials with their counterparts on the second drum; the verification is performed in exact integer arithmetic. Each of these seven candidate pairs generates a finite group of order \(336\) on which the two sides have identical characters, and therefore admit an invertible intertwiner \(T\). The same seven pairs appear in the Okada--Shudo enumeration of all transplantable pairs with at most thirteen tiles~\cite{OkadaShudo2001,Thas2015}.
+\begin{proposition}[conditional geometric step]\label{prop:geom}
+In the setting of Corollary~\ref{cor:sum} (open \(D\), angles \(\theta_{xy}>0\) summing to \(\pi\), and a \(K_{xy}\)-fan corner of angle \(\theta_{xy}\) for each pair), suppose \((K_{ab},K_{bc},K_{ca})\) is one of \((3,3,4),(3,4,3),(4,3,3),(3,4,4),(4,3,4),(4,4,3),(4,4,4)\). Then \(D\) is not convex, and there are \(p\in\partial D\), \(\varphi_0\), \(\varepsilon>0\) and \(\alpha\ge12\pi/11\) with \(S(p,\varphi_0,\alpha,\varepsilon)\subseteq D\).
+\end{proposition}
 
-In every one of the fourteen domains each colour class consists of exactly two edges, so the underlying graphs are trees. The maximal fan lengths (up to permutation of the side labels) are
+This is a \emph{conditional} result: the named hypothesis (fan data whose lengths are one of the seven certified triples) implies the conclusion. In Lean it is \texttt{Frohman.frohman\_theorem} with the hypothesis \texttt{SevenTileCertifiedFans D}. That every domain of every seven-tile transplantable pair carries such fan data is not proved in Lean; see Part~B. It is not Theorem~\ref{thm:main}.
+
+\begin{proof}[Proof (follows \texttt{Frohman.corner\_bound\_of\_certified} and \texttt{Frohman.frohman\_theorem})]
+\begin{enumerate}
+\item Some \(K_{xy}\theta_{xy}\ge12\pi/11\). For \((3,3,4)\) in this order: if all three were \(<12\pi/11\), then \(\theta_{ab},\theta_{bc}<4\pi/11\) and \(\theta_{ca}<3\pi/11\), so \(\sum\theta<\pi\), a contradiction. The other triples are the same computation: \((3,4,4)\) would give \(\sum\theta<(4+3+3)\pi/11\); \((4,4,4)\) would give \(\sum\theta<9\pi/11\); the permutations are identical.
+\item The corresponding fan corner gives \(p\in\partial D\) and \(S(p,\varphi_0,K_{xy}\theta_{xy},\varepsilon)\subseteq D\); put \(\alpha=K_{xy}\theta_{xy}\ge12\pi/11\).
+\item If \(D\) were convex, Lemma~\ref{lem:corner} would give \(\alpha\le\pi<12\pi/11\), a contradiction.\qedhere
+\end{enumerate}
+\end{proof}
+
+\paragraph{What is not in Lean.} Tiles, the colour graphs, the intertwiner condition and the unfolding of a pair into planar domains are not formalised. Theorem~\ref{thm:main} below is therefore not kernel-proved. The table values \(\sum1/K=11/12,\,5/6,\,3/4\) are kernel-checked arithmetic (\texttt{Frohman.certified\_recip\_sum\_values}), but their attribution to the seven pairs is Part~B.
+
+\section*{Part B. Computational and paper-only claims (not formalised, unverified here)}\label{sec:comp}
+
+\begin{center}\emph{Everything in this part is a claim of this note that is not checked by Lean. The counts below were not re-verified when this version was prepared.}\end{center}
+
+\paragraph{Enumeration (unverified).} There are \(1407\) connected edge-coloured graphs on seven vertices whose three colours are matchings, up to relabelling of the vertices (the count is also reported by Herbrich~\cite{Herbrich2011}). Of the \(\binom{1407}{2}\) unordered pairs of distinct graphs, exactly seven satisfy the necessary condition that \(A_a+2A_b+5A_c\), \(3A_a+A_b+7A_c\) and \(A_a+A_b+A_c\) have the same characteristic polynomials as their counterparts on the second drum; the check was done in exact integer arithmetic. Each of the seven pairs generates a finite group of order \(336\) on which the two sides have identical characters, so it admits an invertible intertwiner \(T\). In each of the fourteen domains every colour class consists of exactly two edges, so the underlying graphs are trees, and every two-colour component is a path.
+
+\paragraph{Fan table (unverified).} For each of the fourteen domains, the lengths \(K_{ab},K_{bc},K_{ca}\) of the longest two-colour paths are, up to permutation of the side labels, as follows. We claim that the two domains of a pair have the same fan lengths.
 \begin{center}
 \begin{tabular}{lccc}
 \toprule
-Pair & \((K_{ab},K_{bc},K_{ca})\) & \(\sum 1/K\) & lower bound on a corner \\
+Pair & \((K_{ab},K_{bc},K_{ca})\) & \(\sum 1/K\) & \(\pi/\sum 1/K\) \\
 \midrule
-Gordon--Webb--Wolpert & \(3,3,4\) & \(11/12\) & \(12\pi/11\approx 196.4^\circ\) \\
+Gordon--Webb--Wolpert graphs & \(3,3,4\) & \(11/12\) & \(12\pi/11\approx 196.4^\circ\) \\
 Second pair & \(3,4,4\) & \(5/6\) & \(6\pi/5=216^\circ\) \\
 Third pair & \(4,4,4\) & \(3/4\) & \(4\pi/3=240^\circ\) \\
 \bottomrule
 \end{tabular}
 \end{center}
-In all three cases the reciprocal sum is strictly less than \(1\). Corollary~\ref{cor:sum} therefore implies that every domain in every seven-tile transplantable pair has an interior angle strictly larger than \(\pi\), and is consequently non-convex.
+The seven pairs also appear in the Okada--Shudo enumeration of transplantable pairs with at most thirteen tiles~\cite{OkadaShudo2001,Thas2015}.
 
-\begin{theorem}\label{thm:main}
-No isospectral pair of domains obtained by cut-and-paste transplantation from seven congruent copies of a triangle can be convex, for any choice of triangle. Every such domain possesses at least one interior corner of angle at least \(12\pi/11\).
+\begin{theorem}[non-congruent pairs; not kernel-proved]\label{thm:main}
+Let \(D,D'\) be a pair of non-congruent embedded planar polygons obtained by cut-and-paste transplantation from seven congruent copies of a triangle. Then neither \(D\) nor \(D'\) is convex, and each of them has an interior corner of angle at least \(12\pi/11\).
 \end{theorem}
 
-(The bound \(12\pi/11\) is sharp for the class, being attained by the Gordon--Webb--Wolpert pair.)
+\paragraph{Status of Theorem~\ref{thm:main}.} Its proof combines the enumeration and the fan table above (Part~B, unverified) with the conditional Proposition~\ref{prop:geom} (Part~A, Lean-checked as an implication), applied to each of the fourteen domains, and it uses that the unfolded domains are embedded. Non-congruent domains have graphs that are not relabellings of each other, so they are covered by the classification of pairs of distinct graphs. The combination is \emph{not} formalised, and Theorem~\ref{thm:main} must not be cited as kernel-proved.
 
-\section{Scope and open questions}
+\paragraph{Sharpness.} The value \(12\pi/11\) equals \(\pi/\Sigma\) for \((K_{ab},K_{bc},K_{ca})=(3,3,4)\), and the corner angle \(K_{xy}\theta_{xy}\) equals \(12\pi/11\) for all three corners exactly when the triangle has angles \((4,4,3)\pi/11\). So the bound can be attained only for that triangle. The classical Gordon--Webb--Wolpert domain has corners of \(270^\circ\), so the bound is not attained there. Whether the unfolding of the \((3,3,4)\) pair for the \((4,4,3)\pi/11\) triangle is embedded has not been checked.
 
-The theorem closes one concrete combinatorial route to a pair of convex isospectral domains. It does not resolve the broader question of whether any pair of non-congruent convex planar domains can be isospectral. Several directions remain open:
+\paragraph{Computational remarks.} The enumeration, the characteristic-polynomial filter, the character verification on the groups of order \(336\), and the computation of the fan lengths were performed in exact arithmetic in a script that is not part of this repository.
 
-\begin{itemize}
-\item Transplantable pairs with more than seven tiles. The complete list of transplantable pairs that unfold a polygon at most thirteen times is known~\cite{OkadaShudo2001}; the same fan test may be applied to that finite list.
-\item Domains assembled from tiles that carry additional free curved edges (never used in a gluing).
-\item Isospectral pairs that do not arise by transplantation. At present every known planar counter-example to Kac's question is obtained by cut-and-paste~\cite{Thas2015}.
-\end{itemize}
+\section*{Part C. Cited results}\label{sec:cited}
 
-Separately, no polygonal domain can be isospectral to a smooth domain: a domain with corners is spectrally distinguishable from a smooth domain~\cite{LuRowlett,NursultanovRowlettSher2020}. Thus the examples considered here have no bearing on the smooth version of the problem.
+The transplantation method and the isospectrality of transplantable pairs are due to B\'erard and to Buser--Conway--Doyle--Semmler~\cite{Berard1992,BuserConwayDoyleSemmler1994}: if \(TA_x=B_xT\) with \(T\) invertible, the Dirichlet spectra of the two domains coincide. The non-convexity of the classical Gordon--Webb--Wolpert domains was observed by Driscoll~\cite{Driscoll1997}. No polygonal domain can be isospectral to a smooth domain~\cite{LuRowlett,NursultanovRowlettSher2020}.
 
-The non-convexity of the classical Gordon--Webb--Wolpert domains was observed by Driscoll~\cite{Driscoll1997}. The uniform lower bound that holds for every triangle and every seven-tile transplantable pair appears to be new.
+\section*{Scope and open questions}
 
-\section{Computational remarks}
-
-The enumeration of the \(1407\) graphs, the characteristic-polynomial filter, the character verification on the groups of order \(336\), and the computation of all fan lengths were performed in exact arithmetic. The entire verification runs in a few seconds. Independent confirmation of the count of graphs and of the seven pairs is available in the literature cited above.
+Theorem~\ref{thm:main}, once its Part~B inputs are verified and formalised, would close one concrete combinatorial route to a pair of convex isospectral domains. It does not resolve whether any pair of non-congruent convex planar domains can be isospectral. Open directions: transplantable pairs with more than seven tiles (the list for at most thirteen tiles is known~\cite{OkadaShudo2001}, and the fan test could be applied to it); domains assembled from tiles with additional free curved edges; isospectral pairs that do not arise by transplantation (all known planar counter-examples to Kac's question arise by cut-and-paste~\cite{Thas2015}); and a Lean model of tiles and gluing, together with a formalised enumeration, which would make Theorem~\ref{thm:main} kernel-proved.
 
 \section*{Acknowledgements}
 The computational verification was drafted with the assistance of Claude. All mathematical claims were checked independently against the existing classification of transplantable pairs.

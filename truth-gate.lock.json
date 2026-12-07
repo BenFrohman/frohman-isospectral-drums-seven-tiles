@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "repo": "BenFrohman/frohman-isospectral-drums-seven-tiles",
+  "toolchain": "leanprover/lean4:v4.22.0",
+  "mathlib": "v4.22.0",
+  "approver": {
+    "name": "Frohman, Benjamin Stanley",
+    "status": "APPROVED",
+    "approvedBy": "Frohman, Benjamin Stanley",
+    "orcid": "0009-0006-7068-3718",
+    "approvedAt": "2026-12-07",
+    "quote": "go ahead! ... merge it green ... all of it",
+    "note": "Author approved the paper_claim transcription on 2026-12-07 (t473u 'go ahead!', t474u '!', t475u 'merge it green', t476u 'all of it')."
+  },
+  "standard_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "paperClaim": {
+    "sourceSha256": "0af7bd1244db9d2c7a9409f15b0801223488a37f044520818cf8a7800e16d983",
+    "transcriptionRegionSha256": "d18d3a324650b4f9bdbe32368c9884a102d7c1f1e567ea551db63e11805569e5",
+    "provenance": {
+      "paper": "frohman_isospectral_drums.tex",
+      "sha256": "9e849623991d2ddcc47e4efd35c79e0e7fd958c0fc7b10f245660629fb6cc4cd",
+      "section": "Part A: Definitions 1-2, Lemma 1, Corollary 1, Proposition 1",
+      "quote": [
+        "Let \\(D\\subset\\mathbb{C}\\) be open and convex, let \\(p\\in\\partial D\\), let \\(k\\) be a natural number, \\(\\theta,\\varphi_0\\in\\mathbb{R}\\) and \\(\\varepsilon>0\\). If \\(S(p,\\varphi_0,k\\theta,\\varepsilon)\\subseteq D\\), then \\(k\\theta\\le\\pi\\).",
+        "Let \\(D\\subset\\mathbb{C}\\) be open. Let \\(\\theta_{ab},\\theta_{bc},\\theta_{ca}>0\\) with \\(\\theta_{ab}+\\theta_{bc}+\\theta_{ca}=\\pi\\), let \\(K_{ab},K_{bc},K_{ca}\\ge1\\) be integers, and suppose \\(D\\) has a \\(K_{xy}\\)-fan corner of angle \\(\\theta_{xy}\\) for each of \\(xy=ab,bc,ca\\). Put \\(\\Sigma=\\frac1{K_{ab}}+\\frac1{K_{bc}}+\\frac1{K_{ca}}\\).",
+        "\\item[(i)] If \\(D\\) is convex, then \\(\\theta_{xy}\\le\\pi/K_{xy}\\) for each pair, \\(\\pi\\le\\pi\\Sigma\\), and \\(\\Sigma\\ge1\\).",
+        "\\item[(ii)] (No convexity assumed.) If \\(\\Sigma<1\\), then there are \\(p\\in\\partial D\\), \\(\\varphi_0\\in\\mathbb{R}\\), \\(\\varepsilon>0\\) and \\(\\alpha\\in\\mathbb{R}\\) with \\(S(p,\\varphi_0,\\alpha,\\varepsilon)\\subseteq D\\), \\(\\alpha\\ge\\pi/\\Sigma\\) and \\(\\alpha>\\pi\\).",
+        "In the setting of Corollary~\\ref{cor:sum} (open \\(D\\), angles \\(\\theta_{xy}>0\\) summing to \\(\\pi\\), and a \\(K_{xy}\\)-fan corner of angle \\(\\theta_{xy}\\) for each pair), suppose \\((K_{ab},K_{bc},K_{ca})\\) is one of \\((3,3,4),(3,4,3),(4,3,3),(3,4,4),(4,3,4),(4,4,3),(4,4,4)\\). Then \\(D\\) is not convex, and there are \\(p\\in\\partial D\\), \\(\\varphi_0\\), \\(\\varepsilon>0\\) and \\(\\alpha\\ge12\\pi/11\\) with \\(S(p,\\varphi_0,\\alpha,\\varepsilon)\\subseteq D\\).",
+        "Let \\(D\\subset\\mathbb{C}\\) be open, \\(\\theta>0\\) and \\(K\\ge1\\) an integer. \\(D\\) has a \\emph{\\(K\\)-fan corner of angle \\(\\theta\\)} if there are a boundary point \\(p\\in\\partial D\\), a direction \\(\\varphi_0\\in\\mathbb{R}\\) and \\(\\varepsilon>0\\) such that"
+      ]
+    }
+  },
+  "formalClaim": {
+    "sourceSha256": "1498e81843fd7293eaab2f53f379861c73b8738c94587e69a8104158c5134f22"
+  },
+  "correspondence": {
+    "sourceSha256": "4e0d856fb106675468a4d04e5d048aebe9390e7283bbea4fb5bc9df9968cc076"
+  },
+  "publicTheorem": {
+    "sourceSha256": "383781d12de29ff5cd3b404f3933128f499c9335c9e0282b767dae10e3195d5c"
+  },
+  "not_locked": "Theorem 1 (enumeration + tile gluing) is not formalised and is not part of this lock."
+}
