@@ -2,6 +2,7 @@ import Frohman
 import Frohman.Paper
 import Frohman.Semantics
 import Frohman.Drums
+import Frohman.Classify.Main
 
 #print axioms Frohman.corner_lemma
 #print axioms Frohman.one_le_recipSum_of_fans_le_pi
@@ -23,3 +24,16 @@ import Frohman.Drums
 #print axioms Frohman.Drums.Transplantable.paper_filter
 #print axioms Frohman.Drums.transplantable_of_int
 #print axioms Frohman.Drums.seven_pairs_transplantable
+#print axioms Frohman.Classify.trace_wordMat
+#print axioms Frohman.Classify.Transplantable.walkTrace_eq
+#print axioms Frohman.Classify.walkTrace_iso
+#print axioms Frohman.Classify.keyN_iso
+#print axioms Frohman.Classify.fanTriple_iso
+#print axioms Frohman.Classify.invol_mem
+#print axioms Frohman.Classify.R_length
+#print axioms Frohman.Classify.shards_ok
+#print axioms Frohman.Classify.keys_unique
+#print axioms Frohman.Classify.cover
+#print axioms Frohman.Classify.classification
+#print axioms Frohman.Classify.pair_fans
+#print axioms Frohman.Classify.fans_certified

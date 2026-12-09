@@ -16,7 +16,7 @@ permissions:
 jobs:
   certificate:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 240
     env:
       CERT: cert
     steps:
@@ -47,7 +47,22 @@ jobs:
       - name: lake build (full log)
         run: |
           set -euo pipefail
-          lake build -v 2>&1 | tee "$CERT/build.log"
+          export LEAN_NUM_THREADS=1
+          mods=(
+            Frohman Frohman.Paper Frohman.Semantics Frohman.Drums
+            Frohman.Classify.Tables Frohman.Classify.Defs
+          )
+          for g in $(seq 0 8); do mods+=("Frohman.Classify.Data.G$g"); done
+          mods+=(Frohman.Classify.Reps Frohman.Classify.ACerts Frohman.Classify.BCerts Frohman.Classify.Invol)
+          for i in $(seq 0 53); do mods+=("Frohman.Classify.Check.S$i"); done
+          for i in $(seq 0 28); do mods+=("Frohman.Classify.UniqChunks.U$i"); done
+          mods+=(Frohman.Classify.ShardsOK Frohman.Classify.Uniq Frohman.Classify.Main)
+          : > "$CERT/build.log"
+          for m in "${mods[@]}"; do
+            echo "== lake build $m" | tee -a "$CERT/build.log"
+            lake build -v "$m" 2>&1 | tee -a "$CERT/build.log"
+          done
+          lake build -v 2>&1 | tee -a "$CERT/build.log"
           if grep -nE "declaration uses 'sorry'" "$CERT/build.log"; then
             echo "::error::a declaration uses sorry"
             exit 1
@@ -96,10 +111,21 @@ jobs:
           mapfile -t mods < <(find . -name '*.lean' -not -path './.lake/*' -not -path './scripts/*' \
             | sed 's#^\./##; s#\.lean$##; s#/#.#g' | sort)
           [ "${#mods[@]}" -gt 0 ]
+          # lean4checker treats its argument as a module-name prefix, so the root
+          # `Frohman` already selects every project module.  Running it once per
+          # module therefore replays all heavy kernel-certificate modules in
+          # parallel tasks (runner OOM, exit 143).  Instead: one sequential run
+          # (LEAN_NUM_THREADS=1) over the `Frohman` prefix, then require that
+          # every project module was replayed.
           for m in "${mods[@]}"; do
-            echo "== replay $m" | tee -a "$CERT/leanchecker.log"
-            lake env "$RUNNER_TEMP/lean4checker/.lake/build/bin/lean4checker" "$m" 2>&1 | tee -a "$CERT/leanchecker.log"
+            case "$m" in Frohman|Frohman.*) ;; *) echo "module $m outside Frohman prefix"; exit 1;; esac
           done
+          printf '%s\n' "${mods[@]}" | tee "$CERT/leanchecker.modules"
+          LEAN_NUM_THREADS=1 lake env "$RUNNER_TEMP/lean4checker/.lake/build/bin/lean4checker" -v Frohman 2>&1 | tee -a "$CERT/leanchecker.log"
+          for m in "${mods[@]}"; do
+            grep -qxF "replaying $m" "$CERT/leanchecker.log" || { echo "module $m not replayed"; exit 1; }
+          done
+          echo "lean4checker: ${#mods[@]} modules replayed, no problem found" | tee -a "$CERT/leanchecker.log"
 
       - name: Write certificate summary
         run: |

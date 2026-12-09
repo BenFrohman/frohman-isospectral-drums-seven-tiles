@@ -51,10 +51,25 @@ print("static checks: PASS")
 PY
 
 stage "scan: sorry / admit / native_decide / axiom declarations"
-if grep -nE '(^|[^`A-Za-z_])(sorry|admit|native_decide)([^`A-Za-z_]|$)|^axiom ' Frohman.lean Frohman/*.lean scripts/Axioms.lean | grep -vE ':\s*(--|[A-Za-z(*]).*`(sorry|admit|native_decide)`'; then reject forbidden-token; fi
+mapfile -t _tg_files < <(find Frohman.lean Frohman scripts/Axioms.lean -name '*.lean' 2>/dev/null | sort)
+if grep -nE '(^|[^`A-Za-z_])(sorry|admit|native_decide)([^`A-Za-z_]|$)|^axiom ' "${_tg_files[@]}" | grep -vE ':\s*(--|[A-Za-z(*]).*`(sorry|admit|native_decide)`'; then reject forbidden-token; fi
 
 stage "lake build (Mathlib from cache; never rebuilt)"
 lake exe cache get || reject mathlib-cache-get-failed
+export LEAN_NUM_THREADS=1
+mods=(
+  Frohman Frohman.Paper Frohman.Semantics Frohman.Drums
+  Frohman.Classify.Tables Frohman.Classify.Defs
+)
+for g in $(seq 0 8); do mods+=("Frohman.Classify.Data.G$g"); done
+mods+=(Frohman.Classify.Reps Frohman.Classify.ACerts Frohman.Classify.BCerts Frohman.Classify.Invol)
+for i in $(seq 0 53); do mods+=("Frohman.Classify.Check.S$i"); done
+for i in $(seq 0 28); do mods+=("Frohman.Classify.UniqChunks.U$i"); done
+mods+=(Frohman.Classify.ShardsOK Frohman.Classify.Uniq Frohman.Classify.Main)
+for m in "${mods[@]}"; do
+  echo "== lake build $m"
+  lake build "$m" || reject lake-build-failed
+done
 lake build || reject lake-build-failed
 stage "axiom audit"
 lake env lean scripts/Axioms.lean > /tmp/frohman_axioms.txt 2>&1 || { cat /tmp/frohman_axioms.txt; reject axiom-audit-failed; }
