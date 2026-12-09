@@ -47,9 +47,11 @@ theorem get_mem_chunk (n : ℕ) (hn : n < R.length) :
       (R.drop ((n / 50) * 50))[n % 50]'hidx =
         R[(n / 50) * 50 + n % 50]'hsum :=
     (List.getElem_drop' (xs := R) (i := (n / 50) * 50) (j := n % 50) hsum).symm
-  have hRn : R[(n / 50) * 50 + n % 50]'hsum = R[n] := by
-    cases eq
-    rfl
+  -- Index equality under proof-irrelevant length bounds (avoid `cases` on an eq that
+  -- mentions `n` on both sides).
+  have hRn : R[(n / 50) * 50 + n % 50]'hsum = R[n] :=
+    congrArg (fun t : { x // x < R.length } => R[t.1]'t.2)
+      (Subtype.ext (p := (· < R.length)) (a := ⟨_, hsum⟩) (b := ⟨n, hn⟩) eq)
   have hget : (R.drop ((n / 50) * 50))[n % 50]'hidx = R[n] :=
     hdrop.trans hRn
   refine (List.mem_take_iff_getElem (l := R.drop ((n / 50) * 50)) (i := 50)).2
