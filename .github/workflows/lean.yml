@@ -43,7 +43,7 @@ jobs:
           # Build heavy Classify modules one-at-a-time so each Lean process exits and frees RAM
           # before the next decide +kernel. Then a final lake build for anything left.
           mods=(
-            Frohman Frohman.Paper Frohman.Semantics Frohman.Drums
+            Frohman Frohman.Paper Frohman.Drums
             Frohman.Classify.Tables Frohman.Classify.Defs
           )
           for g in $(seq 0 8); do mods+=("Frohman.Classify.Data.G$g"); done
@@ -51,6 +51,7 @@ jobs:
           for i in $(seq 0 53); do mods+=("Frohman.Classify.Check.S$i"); done
           for i in $(seq 0 28); do mods+=("Frohman.Classify.UniqChunks.U$i"); done
           mods+=(Frohman.Classify.ShardsOK Frohman.Classify.Uniq Frohman.Classify.Main)
+          mods+=(Frohman.Unfold Frohman.Sector Frohman.FanWalk Frohman.FanCert Frohman.Theorem1 Frohman.Semantics)
           for m in "${mods[@]}"; do
             echo "== lake build $m"
             lake build "$m" 2>&1 | tee -a build.log
