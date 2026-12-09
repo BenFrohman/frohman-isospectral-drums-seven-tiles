@@ -38,18 +38,61 @@ namespace Frohman.Classify
 /-- The `n`-th entry of `R` lies in the contiguous 50-record slice containing index `n`. -/
 theorem get_mem_chunk (n : ℕ) (hn : n < R.length) :
     R[n] ∈ (R.drop ((n / 50) * 50)).take 50 := by
-  have eq : (n / 50) * 50 + n % 50 = n := Nat.div_add_mod n 50
+  -- `Nat.div_add_mod` uses left-multiplication `50 * (n / 50)`.
+  have eq : 50 * (n / 50) + n % 50 = n := Nat.div_add_mod n 50
+  have eq' : (n / 50) * 50 + n % 50 = n := by
+    simpa [Nat.mul_comm] using eq
+  rw [← eq'] at hn ⊢
   have hmod : n % 50 < 50 := Nat.mod_lt n (by decide)
-  have hsum : (n / 50) * 50 + n % 50 < R.length := by rwa [eq]
-  have hget :
-      R[n] = (R.drop ((n / 50) * 50))[n % 50]'(List.lt_length_drop hsum) := by
-    have h := List.getElem_drop' (xs := R) (i := (n / 50) * 50) (j := n % 50) hsum
-    rw [eq] at h
-    exact h.symm
-  rw [hget, List.mem_take_iff_getElem]
-  refine ⟨n % 50, by
-    have hlt : n % 50 < (R.drop ((n / 50) * 50)).length := List.lt_length_drop hsum
-    omega, rfl⟩
+  -- Align with getElem_drop', which wants `i + j` with i = (n/50)*50.
+  have hn' : (n / 50) * 50 + n % 50 < R.length := hn
+  rw [show (n / 50) * 50 = 50 * (n / 50) from Nat.mul_comm _ _] at hn' ⊢
+  rw [List.getElem_drop' (xs := R) (i := 50 * (n / 50)) (j := n % 50) hn']
+  -- Goal: (R.drop (50*(n/50)))[n%50] ∈ (R.drop ((n/50)*50)).take 50
+  -- drop args equal by mul_comm
+  have hdrop : R.drop (50 * (n / 50)) = R.drop ((n / 50) * 50) := by
+    rw [Nat.mul_comm]
+  rw [hdrop]
+  exact (List.mem_take_iff_getElem (l := R.drop ((n / 50) * 50)) (i := 50)).2
+    ⟨n % 50, by
+      have hlt : n % 50 < (R.drop ((n / 50) * 50)).length := by
+        simpa [hdrop.symm] using List.lt_length_drop hn'
+      omega, rfl⟩
+
+theorem keys_unique_of_chunk (i : Fin 29) (e : RepRec)
+    (he : e ∈ (R.drop (i.val * 50)).take 50) (e' : RepRec) (he' : e' ∈ R)
+    (hk : e.key = e'.key) :
+    recSig e = recSig e' ∨ tieRelo e.tie e'.tie := by
+  fin_cases i
+  · exact keys_unique_0 e he e' he' hk
+  · exact keys_unique_1 e he e' he' hk
+  · exact keys_unique_2 e he e' he' hk
+  · exact keys_unique_3 e he e' he' hk
+  · exact keys_unique_4 e he e' he' hk
+  · exact keys_unique_5 e he e' he' hk
+  · exact keys_unique_6 e he e' he' hk
+  · exact keys_unique_7 e he e' he' hk
+  · exact keys_unique_8 e he e' he' hk
+  · exact keys_unique_9 e he e' he' hk
+  · exact keys_unique_10 e he e' he' hk
+  · exact keys_unique_11 e he e' he' hk
+  · exact keys_unique_12 e he e' he' hk
+  · exact keys_unique_13 e he e' he' hk
+  · exact keys_unique_14 e he e' he' hk
+  · exact keys_unique_15 e he e' he' hk
+  · exact keys_unique_16 e he e' he' hk
+  · exact keys_unique_17 e he e' he' hk
+  · exact keys_unique_18 e he e' he' hk
+  · exact keys_unique_19 e he e' he' hk
+  · exact keys_unique_20 e he e' he' hk
+  · exact keys_unique_21 e he e' he' hk
+  · exact keys_unique_22 e he e' he' hk
+  · exact keys_unique_23 e he e' he' hk
+  · exact keys_unique_24 e he e' he' hk
+  · exact keys_unique_25 e he e' he' hk
+  · exact keys_unique_26 e he e' he' hk
+  · exact keys_unique_27 e he e' he' hk
+  · exact keys_unique_28 e he e' he' hk
 
 theorem keys_unique : KeysUnique R := by
   intro e he e' he' hk
@@ -57,40 +100,8 @@ theorem keys_unique : KeysUnique R := by
   have hlen : R.length = 1407 := R_length
   have hn' : n < 1407 := by rwa [hlen] at hn
   have hi : n / 50 < 29 := by
-    have : n < 29 * 50 := Nat.lt_of_lt_of_le hn' (by decide)
+    have : n < 50 * 29 := Nat.lt_of_lt_of_le hn' (by decide)
     exact Nat.div_lt_of_lt_mul this
-  have hel := get_mem_chunk n hn
-  let i : Fin 29 := ⟨n / 50, hi⟩
-  change R[n] ∈ (R.drop (i.val * 50)).take 50 at hel
-  fin_cases i
-  · exact keys_unique_0 _ hel e' he' hk
-  · exact keys_unique_1 _ hel e' he' hk
-  · exact keys_unique_2 _ hel e' he' hk
-  · exact keys_unique_3 _ hel e' he' hk
-  · exact keys_unique_4 _ hel e' he' hk
-  · exact keys_unique_5 _ hel e' he' hk
-  · exact keys_unique_6 _ hel e' he' hk
-  · exact keys_unique_7 _ hel e' he' hk
-  · exact keys_unique_8 _ hel e' he' hk
-  · exact keys_unique_9 _ hel e' he' hk
-  · exact keys_unique_10 _ hel e' he' hk
-  · exact keys_unique_11 _ hel e' he' hk
-  · exact keys_unique_12 _ hel e' he' hk
-  · exact keys_unique_13 _ hel e' he' hk
-  · exact keys_unique_14 _ hel e' he' hk
-  · exact keys_unique_15 _ hel e' he' hk
-  · exact keys_unique_16 _ hel e' he' hk
-  · exact keys_unique_17 _ hel e' he' hk
-  · exact keys_unique_18 _ hel e' he' hk
-  · exact keys_unique_19 _ hel e' he' hk
-  · exact keys_unique_20 _ hel e' he' hk
-  · exact keys_unique_21 _ hel e' he' hk
-  · exact keys_unique_22 _ hel e' he' hk
-  · exact keys_unique_23 _ hel e' he' hk
-  · exact keys_unique_24 _ hel e' he' hk
-  · exact keys_unique_25 _ hel e' he' hk
-  · exact keys_unique_26 _ hel e' he' hk
-  · exact keys_unique_27 _ hel e' he' hk
-  · exact keys_unique_28 _ hel e' he' hk
+  exact keys_unique_of_chunk ⟨n / 50, hi⟩ _ (get_mem_chunk n hn) e' he' hk
 
 end Frohman.Classify
