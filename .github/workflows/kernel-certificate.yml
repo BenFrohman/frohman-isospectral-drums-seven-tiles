@@ -111,10 +111,21 @@ jobs:
           mapfile -t mods < <(find . -name '*.lean' -not -path './.lake/*' -not -path './scripts/*' \
             | sed 's#^\./##; s#\.lean$##; s#/#.#g' | sort)
           [ "${#mods[@]}" -gt 0 ]
+          # lean4checker treats its argument as a module-name prefix, so the root
+          # `Frohman` already selects every project module.  Running it once per
+          # module therefore replays all heavy kernel-certificate modules in
+          # parallel tasks (runner OOM, exit 143).  Instead: one sequential run
+          # (LEAN_NUM_THREADS=1) over the `Frohman` prefix, then require that
+          # every project module was replayed.
           for m in "${mods[@]}"; do
-            echo "== replay $m" | tee -a "$CERT/leanchecker.log"
-            lake env "$RUNNER_TEMP/lean4checker/.lake/build/bin/lean4checker" "$m" 2>&1 | tee -a "$CERT/leanchecker.log"
+            case "$m" in Frohman|Frohman.*) ;; *) echo "module $m outside Frohman prefix"; exit 1;; esac
           done
+          printf '%s\n' "${mods[@]}" | tee "$CERT/leanchecker.modules"
+          LEAN_NUM_THREADS=1 lake env "$RUNNER_TEMP/lean4checker/.lake/build/bin/lean4checker" -v Frohman 2>&1 | tee -a "$CERT/leanchecker.log"
+          for m in "${mods[@]}"; do
+            grep -qxF "replaying $m" "$CERT/leanchecker.log" || { echo "module $m not replayed"; exit 1; }
+          done
+          echo "lean4checker: ${#mods[@]} modules replayed, no problem found" | tee -a "$CERT/leanchecker.log"
 
       - name: Write certificate summary
         run: |
