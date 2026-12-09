@@ -44,15 +44,19 @@ noncomputable def refl (p q z : ℂ) : ℂ :=
 theorem refl_line (p q : ℂ) (h : p ≠ q) (t : ℝ) :
     refl p q (p + t * (q - p)) = p + t * (q - p) := by
   have h2 : (starRingEnd ℂ) (q - p) ≠ 0 := (map_ne_zero _).2 (sub_ne_zero.2 h.symm)
-  simp only [refl, add_sub_cancel_left, map_mul, Complex.conj_ofReal]
-  field_simp
-  ring
+  unfold refl
+  rw [add_sub_cancel_left, map_mul, Complex.conj_ofReal, mul_comm (t : ℂ) ((starRingEnd ℂ) (q - p)),
+    ← mul_assoc, div_mul_cancel₀ _ h2, mul_comm]
 
 theorem refl_refl (p q : ℂ) (h : p ≠ q) (z : ℂ) : refl p q (refl p q z) = z := by
   have h1 : q - p ≠ 0 := sub_ne_zero.2 h.symm
   have h2 : (starRingEnd ℂ) (q - p) ≠ 0 := (map_ne_zero _).2 h1
-  simp only [refl, add_sub_cancel_left, map_mul, map_div₀, Complex.conj_conj]
-  field_simp
+  have key : (q - p) / (starRingEnd ℂ) (q - p) *
+      (starRingEnd ℂ) ((q - p) / (starRingEnd ℂ) (q - p)) = 1 := by
+    rw [map_div₀, Complex.conj_conj, div_mul_div_comm,
+      mul_comm ((starRingEnd ℂ) (q - p)) (q - p), div_self (mul_ne_zero h1 h2)]
+  unfold refl
+  rw [add_sub_cancel_left, map_mul, Complex.conj_conj, ← mul_assoc, key, one_mul]
   ring
 
 theorem refl_dist (p q : ℂ) (h : p ≠ q) (z w : ℂ) :
@@ -205,7 +209,7 @@ theorem unique (hc : Frohman.Classify.Connected Dr) (V : Unfolding Dr T) (i₀ :
   funext i
   have hi : i ∈ Finset.univ.filter fun i => U.g i = V.g i := by
     rw [hS]; exact Finset.mem_univ i
-  exact congrFun (Finset.mem_filter.1 hi).2 _
+  exact (Finset.mem_filter.1 hi).2
 
 theorem iter_vertex {x y : Colour} (hxy : x ≠ y) (i : Fin 7) (n : ℕ) :
     ∀ j ∈ (Frohman.Classify.fstep Dr.σ x y)^[n] {i},
