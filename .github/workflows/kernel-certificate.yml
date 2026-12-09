@@ -47,7 +47,7 @@ jobs:
       - name: lake build (full log)
         run: |
           set -euo pipefail
-          lake build -j1 -v 2>&1 | tee "$CERT/build.log"
+          lake -j1 build -v 2>&1 | tee "$CERT/build.log"
           if grep -nE "declaration uses 'sorry'" "$CERT/build.log"; then
             echo "::error::a declaration uses sorry"
             exit 1

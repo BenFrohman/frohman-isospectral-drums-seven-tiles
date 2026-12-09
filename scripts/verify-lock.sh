@@ -56,7 +56,7 @@ if grep -nE '(^|[^`A-Za-z_])(sorry|admit|native_decide)([^`A-Za-z_]|$)|^axiom ' 
 
 stage "lake build (Mathlib from cache; never rebuilt)"
 lake exe cache get || reject mathlib-cache-get-failed
-lake build -j1 || reject lake-build-failed
+lake -j1 build || reject lake-build-failed
 stage "axiom audit"
 lake env lean scripts/Axioms.lean > /tmp/frohman_axioms.txt 2>&1 || { cat /tmp/frohman_axioms.txt; reject axiom-audit-failed; }
 cat /tmp/frohman_axioms.txt

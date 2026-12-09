@@ -39,7 +39,7 @@ jobs:
       - name: lake build
         run: |
           set -euo pipefail
-          lake build -j1 2>&1 | tee build.log
+          lake -j1 build 2>&1 | tee build.log
           if grep -nE "declaration uses 'sorry'" build.log; then
             echo "::error::build log reports a declaration using sorry"
             exit 1
