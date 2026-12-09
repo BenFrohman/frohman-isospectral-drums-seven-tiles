@@ -58,7 +58,7 @@ stage "lake build (Mathlib from cache; never rebuilt)"
 lake exe cache get || reject mathlib-cache-get-failed
 export LEAN_NUM_THREADS=1
 mods=(
-  Frohman Frohman.Paper Frohman.Semantics Frohman.Drums
+  Frohman Frohman.Paper Frohman.Drums
   Frohman.Classify.Tables Frohman.Classify.Defs
 )
 for g in $(seq 0 8); do mods+=("Frohman.Classify.Data.G$g"); done
@@ -66,6 +66,7 @@ mods+=(Frohman.Classify.Reps Frohman.Classify.ACerts Frohman.Classify.BCerts Fro
 for i in $(seq 0 53); do mods+=("Frohman.Classify.Check.S$i"); done
 for i in $(seq 0 28); do mods+=("Frohman.Classify.UniqChunks.U$i"); done
 mods+=(Frohman.Classify.ShardsOK Frohman.Classify.Uniq Frohman.Classify.Main)
+mods+=(Frohman.Unfold Frohman.Sector Frohman.FanWalk Frohman.FanCert Frohman.Theorem1 Frohman.Semantics)
 for m in "${mods[@]}"; do
   echo "== lake build $m"
   lake build "$m" || reject lake-build-failed
@@ -85,4 +86,4 @@ bad = [l for l in lines if l.strip() and not ok.search(l)]
 print(f"axiom audit: {len(lines)} lines, {len(bad)} not a standard-axiom report")
 sys.exit(1 if bad or len(lines) < 13 else 0)
 PY
-echo "TRUTH GATE PASS (paper_claim transcription approved by Benjamin Stanley Frohman, 2026-12-07) at $(git rev-parse HEAD 2>/dev/null || echo unknown) toolchain $(cat lean-toolchain)"
+echo "TRUTH GATE PASS (Part A transcription approved by Benjamin Stanley Frohman, 2026-12-07; Theorem 1 transcription $(python3 -c 'import json; print(json.load(open("truth-gate.lock.json"))["approver"]["theorem1"]["status"])')) at $(git rev-parse HEAD 2>/dev/null || echo unknown) toolchain $(cat lean-toolchain)"

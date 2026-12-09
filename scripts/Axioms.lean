@@ -6,6 +6,8 @@ import Frohman.Classify.Main
 import Frohman.Unfold
 import Frohman.Sector
 import Frohman.FanWalk
+import Frohman.FanCert
+import Frohman.Theorem1
 
 #print axioms Frohman.corner_lemma
 #print axioms Frohman.one_le_recipSum_of_fans_le_pi
@@ -55,3 +57,8 @@ import Frohman.FanWalk
 #print axioms Frohman.Unfold.Triangle.local_sector
 #print axioms Frohman.Unfold.Unfolding.walk_cover
 #print axioms Frohman.Unfold.Unfolding.corner_of_walk
+#print axioms Frohman.Unfold.pair_walks
+#print axioms Frohman.Unfold.certifiedFans_of_walks
+#print axioms Frohman.Unfold.certifiedFans_of_unfolding
+#print axioms Frohman.Unfold.theorem_one
+#print axioms Frohman.Semantics.theorem_one_correspondence
