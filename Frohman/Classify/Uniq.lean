@@ -42,17 +42,19 @@ theorem get_mem_chunk (n : ℕ) (hn : n < R.length) :
   have eq : (n / 50) * 50 + n % 50 = n := by
     simpa [Nat.mul_comm] using Nat.div_add_mod n 50
   have hsum : (n / 50) * 50 + n % 50 < R.length := by rwa [eq]
+  have hidx : n % 50 < (R.drop ((n / 50) * 50)).length := List.lt_length_drop hsum
+  have hdrop :
+      (R.drop ((n / 50) * 50))[n % 50]'hidx =
+        R[(n / 50) * 50 + n % 50]'hsum :=
+    (List.getElem_drop' (xs := R) (i := (n / 50) * 50) (j := n % 50) hsum).symm
+  have hRn : R[(n / 50) * 50 + n % 50]'hsum = R[n] := by
+    cases eq
+    rfl
+  have hget : (R.drop ((n / 50) * 50))[n % 50]'hidx = R[n] :=
+    hdrop.trans hRn
   refine (List.mem_take_iff_getElem (l := R.drop ((n / 50) * 50)) (i := 50)).2
-    ⟨n % 50, ?_, ?_⟩
-  · have := List.lt_length_drop hsum
-    omega
-  · have hidx := List.lt_length_drop hsum
-    refine Eq.trans ?_ ?_
-    · -- `(drop i)[j] = R[i+j]`
-      exact (List.getElem_drop' (xs := R) (i := (n / 50) * 50) (j := n % 50) hsum).symm
-    · -- `R[i+j] = R[n]` (proof-irrelevant bound)
-      cases eq
-      rfl
+    ⟨n % 50, ?_, hget⟩
+  omega
 
 theorem keys_unique_of_chunk (i : Fin 29) (e : RepRec)
     (he : e ∈ (R.drop (i.val * 50)).take 50) (e' : RepRec) (he' : e' ∈ R)
