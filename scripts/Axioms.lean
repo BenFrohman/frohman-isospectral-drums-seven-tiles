@@ -3,6 +3,7 @@ import Frohman.Paper
 import Frohman.Semantics
 import Frohman.Drums
 import Frohman.Classify.Main
+import Frohman.Unfold
 
 #print axioms Frohman.corner_lemma
 #print axioms Frohman.one_le_recipSum_of_fans_le_pi
@@ -37,3 +38,11 @@ import Frohman.Classify.Main
 #print axioms Frohman.Classify.classification
 #print axioms Frohman.Classify.pair_fans
 #print axioms Frohman.Classify.fans_certified
+#print axioms Frohman.Unfold.refl_refl
+#print axioms Frohman.Unfold.refl_isometry
+#print axioms Frohman.Unfold.refl_fix_segment
+#print axioms Frohman.Unfold.Triangle.sideRefl_image_side
+#print axioms Frohman.Unfold.Unfolding.glued_side
+#print axioms Frohman.Unfold.Unfolding.unique
+#print axioms Frohman.Unfold.Unfolding.vertex_mem_tile
+#print axioms Frohman.Unfold.Unfolding.frontier_domain_subset
