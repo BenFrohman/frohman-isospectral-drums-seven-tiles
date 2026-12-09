@@ -26,6 +26,8 @@ Proved here:
   that fixes that line pointwise (`refl_refl`, `refl_dist`, `refl_isometry`, `refl_line`,
   `refl_fix_segment`);
 * `Unfolding.glued_side`: glued tiles share the gluing side (as a set in the plane);
+* `Unfolding.isClosed_union`, `Unfolding.frontier_domain_subset`: the tiles are compact, their
+  union is closed, and the boundary of the domain lies in it;
 * `Unfolding.glue_point`: glued tiles agree pointwise on the gluing side;
 * `Unfolding.unique`: for a connected drum the unfolding is determined by one tile;
 * `Unfolding.comp_vertex`, `Unfolding.vertex_mem_tile`: all tiles of an `xy`-component carry
@@ -153,6 +155,9 @@ theorem vert_mem_side_right {x y : Colour} (h : x ≠ y) : T.vert x y ∈ T.side
     | exact left_mem_segment ℝ _ _
     | exact right_mem_segment ℝ _ _
 
+theorem isCompact_tile : IsCompact T.tile :=
+  (((Set.finite_singleton T.vca).insert T.vbc).insert T.vab).isCompact_convexHull
+
 theorem vert_mem_tile (x y : Colour) : T.vert x y ∈ T.tile := by
   apply subset_convexHull
   cases x <;> cases y <;> simp [vert]
@@ -177,6 +182,22 @@ def tile (i : Fin 7) : Set ℂ := U.g i '' T.tile
 def domain : Set ℂ := interior (⋃ i, U.tile i)
 
 theorem isOpen_domain : IsOpen U.domain := isOpen_interior
+
+theorem isCompact_tile (i : Fin 7) : IsCompact (U.tile i) :=
+  T.isCompact_tile.image (U.isometry i).continuous
+
+/-- The union of the seven tiles is closed. -/
+theorem isClosed_union : IsClosed (⋃ i, U.tile i) :=
+  isClosed_iUnion_of_finite fun i => (U.isCompact_tile i).isClosed
+
+theorem domain_subset_union : U.domain ⊆ ⋃ i, U.tile i := interior_subset
+
+/-- The closure, hence the boundary, of the domain lies in the union of the tiles. -/
+theorem closure_domain_subset : closure U.domain ⊆ ⋃ i, U.tile i :=
+  closure_minimal U.domain_subset_union U.isClosed_union
+
+theorem frontier_domain_subset : frontier U.domain ⊆ ⋃ i, U.tile i :=
+  frontier_subset_closure.trans U.closure_domain_subset
 
 /-- The unfolding is embedded: distinct tiles have disjoint interiors. -/
 def Embedded : Prop := ∀ i j, i ≠ j → interior (U.tile i) ∩ interior (U.tile j) = ∅

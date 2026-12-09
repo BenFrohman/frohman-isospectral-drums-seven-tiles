@@ -45,3 +45,4 @@ import Frohman.Unfold
 #print axioms Frohman.Unfold.Unfolding.glued_side
 #print axioms Frohman.Unfold.Unfolding.unique
 #print axioms Frohman.Unfold.Unfolding.vertex_mem_tile
+#print axioms Frohman.Unfold.Unfolding.frontier_domain_subset
