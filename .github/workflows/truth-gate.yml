@@ -16,6 +16,7 @@ jobs:
   truth-gate:
     name: Truth Gate (semantics lock)
     runs-on: ubuntu-latest
+    timeout-minutes: 240
     steps:
       - uses: actions/checkout@v4
       - name: Install elan

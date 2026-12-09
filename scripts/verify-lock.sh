@@ -51,11 +51,12 @@ print("static checks: PASS")
 PY
 
 stage "scan: sorry / admit / native_decide / axiom declarations"
-if grep -nE '(^|[^`A-Za-z_])(sorry|admit|native_decide)([^`A-Za-z_]|$)|^axiom ' Frohman.lean Frohman/*.lean scripts/Axioms.lean | grep -vE ':\s*(--|[A-Za-z(*]).*`(sorry|admit|native_decide)`'; then reject forbidden-token; fi
+mapfile -t _tg_files < <(find Frohman.lean Frohman scripts/Axioms.lean -name '*.lean' 2>/dev/null | sort)
+if grep -nE '(^|[^`A-Za-z_])(sorry|admit|native_decide)([^`A-Za-z_]|$)|^axiom ' "${_tg_files[@]}" | grep -vE ':\s*(--|[A-Za-z(*]).*`(sorry|admit|native_decide)`'; then reject forbidden-token; fi
 
 stage "lake build (Mathlib from cache; never rebuilt)"
 lake exe cache get || reject mathlib-cache-get-failed
-lake build || reject lake-build-failed
+lake build -j1 || reject lake-build-failed
 stage "axiom audit"
 lake env lean scripts/Axioms.lean > /tmp/frohman_axioms.txt 2>&1 || { cat /tmp/frohman_axioms.txt; reject axiom-audit-failed; }
 cat /tmp/frohman_axioms.txt

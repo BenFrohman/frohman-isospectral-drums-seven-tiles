@@ -16,7 +16,7 @@ permissions:
 jobs:
   certificate:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 240
     env:
       CERT: cert
     steps:
@@ -47,7 +47,7 @@ jobs:
       - name: lake build (full log)
         run: |
           set -euo pipefail
-          lake build -v 2>&1 | tee "$CERT/build.log"
+          lake build -j1 -v 2>&1 | tee "$CERT/build.log"
           if grep -nE "declaration uses 'sorry'" "$CERT/build.log"; then
             echo "::error::a declaration uses sorry"
             exit 1

@@ -13,7 +13,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
 
@@ -39,7 +39,7 @@ jobs:
       - name: lake build
         run: |
           set -euo pipefail
-          lake build 2>&1 | tee build.log
+          lake build -j1 2>&1 | tee build.log
           if grep -nE "declaration uses 'sorry'" build.log; then
             echo "::error::build log reports a declaration using sorry"
             exit 1
