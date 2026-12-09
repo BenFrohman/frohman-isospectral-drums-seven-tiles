@@ -392,11 +392,14 @@ instance : ∀ o o', Decidable (tieRelo o o')
   | none, _ => instDecidableFalse
   | some _, none => instDecidableFalse
 
-abbrev UniqOK (R : List RepRec) (e : RepRec) : Prop :=
-  ∀ e' ∈ R, e.key = e'.key → (e.a = e'.a ∧ e.b = e'.b ∧ e.c = e'.c) ∨ tieRelo e.tie e'.tie
+abbrev RecOK (a b : Fin 7 → Fin 7) (e : RepRec) : Prop :=
+  e.a = a ∧ e.b = b ∧ keyN (recSig e) = e.key ∧ TieOKo e e.tie
 
-abbrev RecOK (R : List RepRec) (a b : Fin 7 → Fin 7) (e : RepRec) : Prop :=
-  e.a = a ∧ e.b = b ∧ keyN (recSig e) = e.key ∧ TieOKo e e.tie ∧ UniqOK R e
+/-- Global key-uniqueness: equal keys mean the same representative, or a tie pair
+(one of the seven transplantable, non-isomorphic pairs). -/
+abbrev KeysUnique (R : List RepRec) : Prop :=
+  ∀ e ∈ R, ∀ e' ∈ R, e.key = e'.key →
+    recSig e = recSig e' ∨ tieRelo e.tie e'.tie
 
 structure Shard where
   a : Fin 7 → Fin 7
@@ -404,8 +407,8 @@ structure Shard where
   R : List RepRec
   C : List CCert
 
-abbrev ShardOK (R : List RepRec) (s : Shard) : Prop :=
-  s.C.map CCert.h = involList ∧ (∀ c ∈ s.C, CCheck s.a s.b s.R c) ∧ ∀ e ∈ s.R, RecOK R s.a s.b e
+abbrev ShardOK (s : Shard) : Prop :=
+  s.C.map CCert.h = involList ∧ (∀ c ∈ s.C, CCheck s.a s.b s.R c) ∧ ∀ e ∈ s.R, RecOK s.a s.b e
 
 /-- All representatives of a list of shards. -/
 def allReps : List Shard → List RepRec

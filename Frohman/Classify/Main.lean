@@ -7,6 +7,7 @@ import Frohman.Classify.Invol
 import Frohman.Classify.ACerts
 import Frohman.Classify.BCerts
 import Frohman.Classify.ShardsOK
+import Frohman.Classify.Uniq
 
 /-!
 # Stage 2 of Theorem 1: the classification of connected seven-tile gluings
@@ -78,15 +79,15 @@ theorem cover (σ : Sig) (hinv : ∀ x, IsInvol (σ x)) (hconn : ConnectedS σ) 
     exact ⟨S.toPerm hS, hiso⟩
 
 theorem rec_ok {e : RepRec} (he : e ∈ R) :
-    keyN (recSig e) = e.key ∧ TieOKo e e.tie ∧ UniqOK R e := by
+    keyN (recSig e) = e.key ∧ TieOKo e e.tie := by
   obtain ⟨s, hs, hes⟩ := (mem_allReps_iff shards).1 he
   obtain ⟨-, -, hR⟩ := shards_ok s hs
-  obtain ⟨-, -, h1, h2, h3⟩ := hR e hes
-  exact ⟨h1, h2, h3⟩
+  obtain ⟨-, -, h1, h2⟩ := hR e hes
+  exact ⟨h1, h2⟩
 
 theorem tie_iso {e : RepRec} (he : e ∈ R) {k : Fin 7} {b : Bool} {P : PD}
     (ht : e.tie = some (k, b, P)) : IsoS (recSig e) (pairSig k b) := by
-  have h := (rec_ok he).2.1
+  have h := (rec_ok he).2
   rw [ht] at h
   obtain ⟨hv, hiso⟩ := h
   exact ⟨P.toPerm hv, hiso⟩
@@ -100,12 +101,9 @@ theorem classification {D D' : Drum} (hD : Connected D) (hD' : Connected D')
   obtain ⟨e', he', hi'⟩ := cover D'.σ (fun x => D'.invol x) hD'
   have hk : e.key = e'.key := by
     rw [← (rec_ok he).1, ← (rec_ok he').1, keyN_iso hi, keyN_iso hi', Transplantable.keyN_eq hT]
-  rcases (rec_ok he).2.2 e' he' hk with ⟨ha, hb, hc⟩ | htie
+  rcases keys_unique e he e' he' hk with hs | htie
   · exfalso
     apply hne
-    have hs : recSig e = recSig e' := by
-      unfold recSig
-      rw [ha, hb, hc]
     rw [hs] at hi
     exact hi.trans hi'.symm
   · rcases ht : e.tie with _ | ⟨k, b, P⟩ <;> rcases ht' : e'.tie with _ | ⟨k', b', P'⟩

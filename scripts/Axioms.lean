@@ -32,6 +32,7 @@ import Frohman.Classify.Main
 #print axioms Frohman.Classify.invol_mem
 #print axioms Frohman.Classify.R_length
 #print axioms Frohman.Classify.shards_ok
+#print axioms Frohman.Classify.keys_unique
 #print axioms Frohman.Classify.cover
 #print axioms Frohman.Classify.classification
 #print axioms Frohman.Classify.pair_fans

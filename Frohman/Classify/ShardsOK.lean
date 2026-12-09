@@ -3,6 +3,7 @@ Copyright (c) 2026 Benjamin Stanley Frohman. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Benjamin Stanley Frohman
 -/
+import Frohman.Classify.Reps
 import Frohman.Classify.Check.G0
 import Frohman.Classify.Check.G1
 import Frohman.Classify.Check.G2
@@ -15,7 +16,7 @@ import Frohman.Classify.Check.G8
 
 namespace Frohman.Classify
 
-theorem shards_ok : ∀ s ∈ shards, ShardOK R s := by
+theorem shards_ok : ∀ s ∈ shards, ShardOK s := by
   intro s hs
   simp only [shards, List.mem_cons, List.mem_nil_iff, or_false] at hs
   rcases hs with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
