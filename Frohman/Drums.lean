@@ -127,9 +127,9 @@ theorem transplantable_of_int {D D' : Drum} (T U : Matrix (Fin 7) (Fin 7) ℤ) (
       rw [h0, zero_mul] at hdet
       exact pow_ne_zero 7 hc hdet.symm
     rw [Matrix.isUnit_iff_isUnit_det, isUnit_iff_ne_zero]
-    have e : (T.map (Int.castRingHom ℚ)).det = Int.castRingHom ℚ T.det :=
-      ((Int.castRingHom ℚ).map_det T).symm
-    rw [e]
+    have e := (Int.castRingHom ℚ).map_det T
+    rw [RingHom.mapMatrix_apply] at e
+    rw [← e]
     simpa using hT
   · intro x
     cases x <;> unfold Drum.matQ <;> rw [← Matrix.map_mul, ← Matrix.map_mul]
