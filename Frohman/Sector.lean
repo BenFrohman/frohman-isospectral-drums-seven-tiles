@@ -213,10 +213,14 @@ theorem hull_point {v A B : ℂ} {L₁ L₂ β s θ : ℝ} (hs : s = 1 ∨ s = -
     have hcancel : (t : ℂ) / (Real.sin θ : ℂ) * (Real.sin θ : ℂ) = t := div_mul_cancel₀ _ hS'
     have e1 : (t : ℂ) * Real.sin (θ - μ) / (Real.sin θ * L₁) * L₁ =
         (t : ℂ) / Real.sin θ * Real.sin (θ - μ) := by
-      field_simp
+      rw [div_mul_eq_mul_div ((t : ℂ) * (Real.sin (θ - μ) : ℂ)) ((Real.sin θ : ℂ) * (L₁ : ℂ))
+        (L₁ : ℂ), mul_div_mul_right _ _ hL₁']
+      ring
     have e2 : (t : ℂ) * Real.sin μ / (Real.sin θ * L₂) * L₂ =
         (t : ℂ) / Real.sin θ * Real.sin μ := by
-      field_simp
+      rw [div_mul_eq_mul_div ((t : ℂ) * (Real.sin μ : ℂ)) ((Real.sin θ : ℂ) * (L₂ : ℂ))
+        (L₂ : ℂ), mul_div_mul_right _ _ hL₂']
+      ring
     have goal : (t : ℂ) * (Complex.exp ((β : ℂ) * Complex.I) *
           Complex.exp (((s * μ : ℝ) : ℂ) * Complex.I)) =
         ((t : ℂ) * Real.sin (θ - μ) / (Real.sin θ * L₁) * L₁) *
@@ -272,10 +276,9 @@ theorem isOpen_openSector (p : ℂ) (r φ₀ α : ℝ) : IsOpen (Frohman.openSec
           Complex.exp_zero]
       have hw' : w - p = (a : ℂ) * Complex.exp ((b : ℂ) * Complex.I) *
           Complex.exp ((φ : ℂ) * Complex.I) := by
-        rw [← hw]
-        linear_combination (w - p) * he
-      rw [show w = p + (w - p) by ring, hw', mul_assoc, mul_comm (Complex.exp _), exp_mul_I_add,
-        show b + φ = φ + b by ring]
+        rw [hw]
+        linear_combination -(w - p) * he
+      rw [show w = p + (w - p) by ring, hw', mul_assoc, mul_comm (Complex.exp _), exp_mul_I_add]
   · refine ⟨(t, 0), ⟨⟨ht, htr⟩, by simp only; linarith, by simp only; linarith⟩, ?_⟩
     rw [hpol]
     simp only [Complex.ofReal_zero, zero_mul, Complex.exp_zero, mul_one]
@@ -337,7 +340,8 @@ theorem vertex_set (x y : Colour) (h : x ≠ y) :
     ({T.other x y, T.vert x y, T.other y x} : Set ℂ) = {T.vab, T.vbc, T.vca} := by
   cases x <;> cases y <;> first
     | exact absurd rfl h
-    | (ext z; simp only [other, vert, Set.mem_insert_iff, Set.mem_singleton_iff]; tauto)
+    | rfl
+    | (ext z; simp only [other, vert, Set.mem_insert_iff, Set.mem_singleton_iff] <;> tauto)
 
 theorem angle_pos (x y : Colour) (h : x ≠ y) : 0 < T.angle x y := by
   unfold angle
@@ -375,7 +379,7 @@ theorem local_sector (x y : Colour) (h : x ≠ y) :
     rw [EuclideanGeometry.angle, InnerProductGeometry.angle_comm, vsub_eq_sub, vsub_eq_sub,
       Complex.angle_eq_abs_arg hB hA]
   obtain ⟨s, hs, hsθ⟩ : ∃ s : ℝ, (s = 1 ∨ s = -1) ∧ s * T.angle x y = Complex.arg (B / A) := by
-    rcases le_or_lt 0 (Complex.arg (B / A)) with h0 | h0
+    rcases le_or_gt 0 (Complex.arg (B / A)) with h0 | h0
     · exact ⟨1, Or.inl rfl, by rw [hθ, abs_of_nonneg h0, one_mul]⟩
     · exact ⟨-1, Or.inr rfl, by rw [hθ, abs_of_neg h0]; ring⟩
   have eA : A = ((‖A‖ : ℝ) : ℂ) * Complex.exp (((Complex.arg A : ℝ) : ℂ) * Complex.I) :=
