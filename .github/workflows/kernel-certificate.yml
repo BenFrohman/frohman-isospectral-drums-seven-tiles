@@ -47,7 +47,22 @@ jobs:
       - name: lake build (full log)
         run: |
           set -euo pipefail
-          lake -j1 build -v 2>&1 | tee "$CERT/build.log"
+          export LEAN_NUM_THREADS=1
+          mods=(
+            Frohman Frohman.Paper Frohman.Semantics Frohman.Drums
+            Frohman.Classify.Tables Frohman.Classify.Defs
+          )
+          for g in $(seq 0 8); do mods+=("Frohman.Classify.Data.G$g"); done
+          mods+=(Frohman.Classify.Reps Frohman.Classify.ACerts Frohman.Classify.BCerts Frohman.Classify.Invol)
+          for i in $(seq 0 53); do mods+=("Frohman.Classify.Check.S$i"); done
+          for i in $(seq 0 28); do mods+=("Frohman.Classify.UniqChunks.U$i"); done
+          mods+=(Frohman.Classify.ShardsOK Frohman.Classify.Uniq Frohman.Classify.Main)
+          : > "$CERT/build.log"
+          for m in "${mods[@]}"; do
+            echo "== lake build $m" | tee -a "$CERT/build.log"
+            lake build -v "$m" 2>&1 | tee -a "$CERT/build.log"
+          done
+          lake build -v 2>&1 | tee -a "$CERT/build.log"
           if grep -nE "declaration uses 'sorry'" "$CERT/build.log"; then
             echo "::error::a declaration uses sorry"
             exit 1

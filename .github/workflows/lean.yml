@@ -39,7 +39,23 @@ jobs:
       - name: lake build
         run: |
           set -euo pipefail
-          lake -j1 build 2>&1 | tee build.log
+          export LEAN_NUM_THREADS=1
+          # Build heavy Classify modules one-at-a-time so each Lean process exits and frees RAM
+          # before the next decide +kernel. Then a final lake build for anything left.
+          mods=(
+            Frohman Frohman.Paper Frohman.Semantics Frohman.Drums
+            Frohman.Classify.Tables Frohman.Classify.Defs
+          )
+          for g in $(seq 0 8); do mods+=("Frohman.Classify.Data.G$g"); done
+          mods+=(Frohman.Classify.Reps Frohman.Classify.ACerts Frohman.Classify.BCerts Frohman.Classify.Invol)
+          for i in $(seq 0 53); do mods+=("Frohman.Classify.Check.S$i"); done
+          for i in $(seq 0 28); do mods+=("Frohman.Classify.UniqChunks.U$i"); done
+          mods+=(Frohman.Classify.ShardsOK Frohman.Classify.Uniq Frohman.Classify.Main)
+          for m in "${mods[@]}"; do
+            echo "== lake build $m"
+            lake build "$m" 2>&1 | tee -a build.log
+          done
+          lake build 2>&1 | tee -a build.log
           if grep -nE "declaration uses 'sorry'" build.log; then
             echo "::error::build log reports a declaration using sorry"
             exit 1
