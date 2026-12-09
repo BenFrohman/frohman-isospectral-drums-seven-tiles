@@ -43,3 +43,5 @@ import Frohman.Unfold
 #print axioms Frohman.Unfold.refl_fix_segment
 #print axioms Frohman.Unfold.Triangle.sideRefl_image_side
 #print axioms Frohman.Unfold.Unfolding.glued_side
+#print axioms Frohman.Unfold.Unfolding.unique
+#print axioms Frohman.Unfold.Unfolding.vertex_mem_tile

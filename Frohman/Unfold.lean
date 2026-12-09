@@ -5,6 +5,7 @@ Authors: Benjamin Stanley Frohman
 -/
 import Mathlib
 import Frohman.Drums
+import Frohman.Classify.Defs
 
 /-!
 # Stage 3 of Theorem 1: planar unfolding of a seven-tile drum
@@ -24,7 +25,11 @@ Proved here:
 * `refl`, the reflection in the line through two distinct points, is an involutive isometry
   that fixes that line pointwise (`refl_refl`, `refl_dist`, `refl_isometry`, `refl_line`,
   `refl_fix_segment`);
-* `Unfolding.glued_side`: glued tiles share the gluing side (as a set in the plane).
+* `Unfolding.glued_side`: glued tiles share the gluing side (as a set in the plane);
+* `Unfolding.glue_point`: glued tiles agree pointwise on the gluing side;
+* `Unfolding.unique`: for a connected drum the unfolding is determined by one tile;
+* `Unfolding.comp_vertex`, `Unfolding.vertex_mem_tile`: all tiles of an `xy`-component carry
+  the image of the vertex `vxy` at one common point of the plane.
 -/
 
 namespace Frohman.Unfold
@@ -118,6 +123,36 @@ theorem sideRefl_fix (x : Colour) : ∀ z ∈ T.side x, T.sideRefl x z = z :=
 theorem sideRefl_image_side (x : Colour) : T.sideRefl x '' T.side x = T.side x :=
   (Set.EqOn.image_eq (f₂ := id) (T.sideRefl_fix x)).trans (Set.image_id _)
 
+/-- The vertex where sides `x` and `y` meet (`x ≠ y`; the diagonal values are unused). -/
+def vert : Colour → Colour → ℂ
+  | .a, .b => T.vab
+  | .b, .a => T.vab
+  | .b, .c => T.vbc
+  | .c, .b => T.vbc
+  | .c, .a => T.vca
+  | .a, .c => T.vca
+  | .a, .a => T.vab
+  | .b, .b => T.vbc
+  | .c, .c => T.vca
+
+theorem vert_mem_side_left {x y : Colour} (h : x ≠ y) : T.vert x y ∈ T.side x := by
+  cases x <;> cases y <;> simp only [side, ends, vert] <;>
+    first
+    | exact absurd rfl h
+    | exact left_mem_segment ℝ _ _
+    | exact right_mem_segment ℝ _ _
+
+theorem vert_mem_side_right {x y : Colour} (h : x ≠ y) : T.vert x y ∈ T.side y := by
+  cases x <;> cases y <;> simp only [side, ends, vert] <;>
+    first
+    | exact absurd rfl h
+    | exact left_mem_segment ℝ _ _
+    | exact right_mem_segment ℝ _ _
+
+theorem vert_mem_tile (x y : Colour) : T.vert x y ∈ T.tile := by
+  apply subset_convexHull
+  cases x <;> cases y <;> simp [vert]
+
 end Triangle
 
 /-- A planar unfolding of the drum `Dr` with tile `T`: tile `i` is `g i '' T.tile`, each `g i`
@@ -146,6 +181,62 @@ def Embedded : Prop := ∀ i j, i ≠ j → interior (U.tile i) ∩ interior (U.
 theorem glued_side {x : Colour} {i : Fin 7} (h : Dr.σ x i ≠ i) :
     U.g (Dr.σ x i) '' T.side x = U.g i '' T.side x := by
   rw [U.glue x i h, Set.image_comp, T.sideRefl_image_side x]
+
+/-- Glued tiles agree pointwise on the gluing side (also for a boundary side, trivially). -/
+theorem glue_point (x : Colour) (i : Fin 7) {z : ℂ} (hz : z ∈ T.side x) :
+    U.g (Dr.σ x i) z = U.g i z := by
+  by_cases h : Dr.σ x i = i
+  · rw [h]
+  · rw [U.glue x i h, Function.comp_apply, T.sideRefl_fix x z hz]
+
+/-- For a connected drum, an unfolding is determined by the placement of one tile. -/
+theorem unique (hc : Frohman.Classify.Connected Dr) (V : Unfolding Dr T) (i₀ : Fin 7)
+    (h : U.g i₀ = V.g i₀) : U.g = V.g := by
+  classical
+  have hS : (Finset.univ.filter fun i => U.g i = V.g i) = Finset.univ := by
+    apply hc
+    · exact ⟨i₀, Finset.mem_filter.2 ⟨Finset.mem_univ _, h⟩⟩
+    · intro x i hi
+      have hi' : U.g i = V.g i := (Finset.mem_filter.1 hi).2
+      refine Finset.mem_filter.2 ⟨Finset.mem_univ _, ?_⟩
+      by_cases hx : Dr.σ x i = i
+      · rw [hx]; exact hi'
+      · rw [U.glue x i hx, V.glue x i hx, hi']
+  funext i
+  have hi : i ∈ Finset.univ.filter fun i => U.g i = V.g i := by
+    rw [hS]; exact Finset.mem_univ i
+  exact congrFun (Finset.mem_filter.1 hi).2 _
+
+theorem iter_vertex {x y : Colour} (hxy : x ≠ y) (i : Fin 7) (n : ℕ) :
+    ∀ j ∈ (Frohman.Classify.fstep Dr.σ x y)^[n] {i},
+      U.g j (T.vert x y) = U.g i (T.vert x y) := by
+  induction n with
+  | zero =>
+    intro j hj
+    rw [Function.iterate_zero_apply, Finset.mem_singleton] at hj
+    rw [hj]
+  | succ n ih =>
+    intro j hj
+    rw [Function.iterate_succ_apply'] at hj
+    simp only [Frohman.Classify.fstep, Finset.mem_union, Finset.mem_image] at hj
+    rcases hj with (hj | ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩
+    · exact ih j hj
+    · rw [U.glue_point x k (T.vert_mem_side_left hxy)]
+      exact ih k hk
+    · rw [U.glue_point y k (T.vert_mem_side_right hxy)]
+      exact ih k hk
+
+/-- All tiles of the `xy`-component of tile `i` send the vertex `vxy` to the same point. -/
+theorem comp_vertex {x y : Colour} (hxy : x ≠ y) (i : Fin 7) :
+    ∀ j ∈ Frohman.Classify.comp Dr.σ x y i, U.g j (T.vert x y) = U.g i (T.vert x y) :=
+  U.iter_vertex hxy i 6
+
+/-- Hence that common point lies in every tile of the component. -/
+theorem vertex_mem_tile {x y : Colour} (hxy : x ≠ y) (i : Fin 7) :
+    ∀ j ∈ Frohman.Classify.comp Dr.σ x y i, U.g i (T.vert x y) ∈ U.tile j := by
+  intro j hj
+  rw [← U.comp_vertex hxy i j hj]
+  exact Set.mem_image_of_mem _ (T.vert_mem_tile x y)
 
 end Unfolding
 
