@@ -252,7 +252,7 @@ theorem keyN_iso {σ τ : Sig} (h : IsoS σ τ) : keyN τ = keyN σ := by
 theorem Transplantable.keyN_eq {D D' : Drum} (h : Transplantable D D') :
     keyN D.σ = keyN D'.σ := by
   unfold keyN
-  rw [show walkTrace D.σ = walkTrace D'.σ from funext h.walkTrace_eq]
+  rw [show walkTrace D.σ = walkTrace D'.σ from funext (Transplantable.walkTrace_eq h)]
 
 /-! ## Fan lengths -/
 

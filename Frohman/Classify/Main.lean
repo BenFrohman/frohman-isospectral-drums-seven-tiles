@@ -99,7 +99,7 @@ theorem classification {D D' : Drum} (hD : Connected D) (hD' : Connected D')
   obtain ⟨e, he, hi⟩ := cover D.σ (fun x => D.invol x) hD
   obtain ⟨e', he', hi'⟩ := cover D'.σ (fun x => D'.invol x) hD'
   have hk : e.key = e'.key := by
-    rw [← (rec_ok he).1, ← (rec_ok he').1, keyN_iso hi, keyN_iso hi', hT.keyN_eq]
+    rw [← (rec_ok he).1, ← (rec_ok he').1, keyN_iso hi, keyN_iso hi', Transplantable.keyN_eq hT]
   rcases (rec_ok he).2.2 e' he' hk with ⟨ha, hb, hc⟩ | htie
   · exfalso
     apply hne
