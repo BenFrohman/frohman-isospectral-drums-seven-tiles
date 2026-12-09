@@ -38,26 +38,19 @@ namespace Frohman.Classify
 /-- The `n`-th entry of `R` lies in the contiguous 50-record slice containing index `n`. -/
 theorem get_mem_chunk (n : ℕ) (hn : n < R.length) :
     R[n] ∈ (R.drop ((n / 50) * 50)).take 50 := by
-  -- `Nat.div_add_mod` uses left-multiplication `50 * (n / 50)`.
-  have eq : 50 * (n / 50) + n % 50 = n := Nat.div_add_mod n 50
-  have eq' : (n / 50) * 50 + n % 50 = n := by
-    simpa [Nat.mul_comm] using eq
-  rw [← eq'] at hn ⊢
-  have hmod : n % 50 < 50 := Nat.mod_lt n (by decide)
-  -- Align with getElem_drop', which wants `i + j` with i = (n/50)*50.
-  have hn' : (n / 50) * 50 + n % 50 < R.length := hn
-  rw [show (n / 50) * 50 = 50 * (n / 50) from Nat.mul_comm _ _] at hn' ⊢
-  rw [List.getElem_drop' (xs := R) (i := 50 * (n / 50)) (j := n % 50) hn']
-  -- Goal: (R.drop (50*(n/50)))[n%50] ∈ (R.drop ((n/50)*50)).take 50
-  -- drop args equal by mul_comm
-  have hdrop : R.drop (50 * (n / 50)) = R.drop ((n / 50) * 50) := by
-    rw [Nat.mul_comm]
-  rw [hdrop]
-  exact (List.mem_take_iff_getElem (l := R.drop ((n / 50) * 50)) (i := 50)).2
-    ⟨n % 50, by
-      have hlt : n % 50 < (R.drop ((n / 50) * 50)).length := by
-        simpa [hdrop.symm] using List.lt_length_drop hn'
-      omega, rfl⟩
+  set i := (n / 50) * 50
+  set j := n % 50
+  have eq : i + j = n := by
+    simpa [i, j, Nat.mul_comm] using Nat.div_add_mod n 50
+  have hj : j < 50 := Nat.mod_lt n (by decide)
+  have hsum : i + j < R.length := by rwa [eq]
+  have hidx : j < (R.drop i).length := List.lt_length_drop hsum
+  have hget : R[n] = (R.drop i)[j]'hidx :=
+    calc
+      R[n] = R[i + j] := by rw [eq]
+      _ = (R.drop i)[j]'hidx := List.getElem_drop' (xs := R) (i := i) (j := j) hsum
+  rw [hget]
+  exact (List.mem_take_iff_getElem (l := R.drop i) (i := 50)).2 ⟨j, by omega, rfl⟩
 
 theorem keys_unique_of_chunk (i : Fin 29) (e : RepRec)
     (he : e ∈ (R.drop (i.val * 50)).take 50) (e' : RepRec) (he' : e' ∈ R)
