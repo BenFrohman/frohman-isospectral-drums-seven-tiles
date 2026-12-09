@@ -172,8 +172,9 @@ theorem ends_eq (T : Triangle) (x : Colour) :
 theorem sideRefl_eq (T : Triangle) (x : Colour) :
     T.sideRefl x = PaperMirror (PaperSideEnds T.vab T.vbc T.vca (finOf x)).1
       (PaperSideEnds T.vab T.vbc T.vca (finOf x)).2 := by
+  rw [← ends_eq T x]
   funext z
-  simp only [Triangle.sideRefl, ← ends_eq, refl, PaperMirror, map_div₀]
+  simp only [Triangle.sideRefl, Frohman.Unfold.refl, PaperMirror, map_div₀]
   ring
 
 theorem side_eq (T : Triangle) (x : Colour) :
@@ -197,7 +198,7 @@ theorem placed_of_unfolding {Dr : Drum} {σ : Fin 3 → Fin 7 → Fin 7}
   · have := U.glue (colOf j) i (by rwa [h, finOf_colOf])
     rwa [sideRefl_eq, h, finOf_colOf] at this
   · have := hU (colOf j) i (by rwa [h, finOf_colOf])
-    rwa [side_eq, finOf_colOf, isOpen_interior.frontier_eq] at this
+    rwa [side_eq, finOf_colOf, U.isOpen_domain.frontier_eq] at this
 
 /-- A placement of the paper is an unfolding with free sides on the boundary. -/
 theorem unfolding_of_placed {Dr : Drum} {σ : Fin 3 → Fin 7 → Fin 7}
@@ -210,8 +211,9 @@ theorem unfolding_of_placed {Dr : Drum} {σ : Fin 3 → Fin 7 → Fin 7}
     exact hP.2.1 _ i hne
   · rw [h] at hfix
     have := hP.2.2 _ i hfix
+    have hO : IsOpen (PaperDomain T.vab T.vbc T.vca G) := isOpen_interior
     show G i '' T.side x ⊆ frontier (PaperDomain T.vab T.vbc T.vca G)
-    rw [side_eq, isOpen_interior.frontier_eq]
+    rw [side_eq, hO.frontier_eq]
     exact this
 
 theorem ne_of_noncollinear {p q r : ℂ} (h : ¬ Collinear ℝ ({p, q, r} : Set ℂ)) :
@@ -252,13 +254,17 @@ theorem t1_corr : formal_t1 ↔ paper_t1 := by
       ((transplantable_iff e e').2 htr) (fun hi => hnr ((iso_iff e e').1 hi)) _ U hU U' hU'
     exact ⟨(concl_iff U.isOpen_domain).1 this.1, (concl_iff U'.isOpen_domain).1 this.2⟩
   · intro hP D D' hD hD' hT hne T U hU U' hU'
-    have e : ∀ x, D.σ x = (fun j => D.σ (colOf j)) (finOf x) := fun x => by
-      simp only [colOf_finOf]
-    have e' : ∀ x, D'.σ x = (fun j => D'.σ (colOf j)) (finOf x) := fun x => by
-      simp only [colOf_finOf]
-    have := hP _ _ (fun j i => D.invol _ i) (fun j i => D'.invol _ i) ((connected_iff e).1 hD)
-      ((connected_iff e').1 hD') ((transplantable_iff e e').1 hT)
-      (fun hr => hne ((iso_iff e e').2 hr)) T.vab T.vbc T.vca T.noncollinear U.g U'.g
+    obtain ⟨σ, e⟩ : ∃ σ : Fin 3 → Fin 7 → Fin 7, ∀ x, D.σ x = σ (finOf x) :=
+      ⟨fun j => D.σ (colOf j), fun x => by simp only [colOf_finOf]⟩
+    obtain ⟨τ, e'⟩ : ∃ τ : Fin 3 → Fin 7 → Fin 7, ∀ x, D'.σ x = τ (finOf x) :=
+      ⟨fun j => D'.σ (colOf j), fun x => by simp only [colOf_finOf]⟩
+    have hσ : ∀ j i, σ j (σ j i) = i := fun j i => by
+      have h := e (colOf j); rw [finOf_colOf] at h; rw [← h]; exact D.invol _ i
+    have hτ : ∀ j i, τ j (τ j i) = i := fun j i => by
+      have h := e' (colOf j); rw [finOf_colOf] at h; rw [← h]; exact D'.invol _ i
+    have := hP σ τ hσ hτ ((connected_iff e).1 hD) ((connected_iff e').1 hD')
+      ((transplantable_iff e e').1 hT) (fun hr => hne ((iso_iff e e').2 hr))
+      T.vab T.vbc T.vca T.noncollinear U.g U'.g
       (placed_of_unfolding e U hU) (placed_of_unfolding e' U' hU')
     exact ⟨(concl_iff U.isOpen_domain).2 this.1, (concl_iff U'.isOpen_domain).2 this.2⟩
 
