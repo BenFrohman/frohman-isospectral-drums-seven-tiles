@@ -28,7 +28,7 @@ jobs:
         run: |
           set -euo pipefail
           mods=(Frohman.Unfold)
-          for f in Frohman/Sector.lean Frohman/FanWalk.lean Frohman/FanCert.lean; do
+          for f in Frohman/Sector.lean Frohman/FanWalk.lean Frohman/FanCert.lean Frohman/ScratchT1.lean; do
             [ -f "$f" ] && mods+=("$(echo "${f%.lean}" | tr / .)")
           done
           lake build "${mods[@]}" 2>&1 | tee quick.log
