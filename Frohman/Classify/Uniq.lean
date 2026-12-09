@@ -35,6 +35,9 @@ import Frohman.Classify.UniqChunks.U28
 
 namespace Frohman.Classify
 
+/-! With `DecidableEq RepRec` (from `Defs`), membership in slices of `R` is decidable.
+`mem_some_chunk` is the single covering fact; each `keys_unique_i` handles one slice. -/
+
 theorem mem_some_chunk : ∀ e ∈ R,
     e ∈ (R.drop (0 * 50)).take 50 ∨
     e ∈ (R.drop (1 * 50)).take 50 ∨

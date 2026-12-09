@@ -99,6 +99,7 @@ theorem not_connected_of_disc {σ : Sig} {m : Fin 7 → Bool} (h : DiscOK σ m) 
 structure PD where
   f : Fin 7 → Fin 7
   g : Fin 7 → Fin 7
+  deriving DecidableEq
 
 /-- The two tables are mutually inverse. -/
 def PD.Valid (P : PD) : Prop := ∀ i, P.g (P.f i) = i ∧ P.f (P.g i) = i
@@ -344,6 +345,7 @@ structure RepRec where
   c : Fin 7 → Fin 7
   key : ℕ
   tie : Option (Fin 7 × Bool × PD)
+  deriving DecidableEq
 
 def recSig (e : RepRec) : Sig := sig3 e.a e.b e.c
 
