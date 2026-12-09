@@ -1,0 +1,35 @@
+name: quick-geometry
+
+# Fast pre-check for the geometry modules of Theorem 1 (Unfold, Sector): builds only these
+# modules and their imports from the Mathlib cache.  It does not replace Lean CI, the kernel
+# certificate or the truth gate, which build and check everything.
+on:
+  pull_request:
+    branches: [ main ]
+
+permissions:
+  contents: read
+
+jobs:
+  quick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan (toolchain from lean-toolchain)
+        run: |
+          set -euo pipefail
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o elan-init.sh
+          bash elan-init.sh -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Fetch Mathlib cache
+        run: lake exe cache get
+      - name: Build geometry modules
+        run: |
+          set -euo pipefail
+          mods=(Frohman.Unfold)
+          for f in Frohman/Sector.lean Frohman/FanWalk.lean Frohman/Theorem1.lean; do
+            [ -f "$f" ] && mods+=("$(echo "${f%.lean}" | tr / .)")
+          done
+          lake build "${mods[@]}" 2>&1 | tee quick.log
+          if grep -nE "declaration uses 'sorry'" quick.log; then echo "::error::sorry"; exit 1; fi

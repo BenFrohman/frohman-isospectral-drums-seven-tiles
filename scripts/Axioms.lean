@@ -4,6 +4,8 @@ import Frohman.Semantics
 import Frohman.Drums
 import Frohman.Classify.Main
 import Frohman.Unfold
+import Frohman.Sector
+import Frohman.FanWalk
 
 #print axioms Frohman.corner_lemma
 #print axioms Frohman.one_le_recipSum_of_fans_le_pi
@@ -46,3 +48,10 @@ import Frohman.Unfold
 #print axioms Frohman.Unfold.Unfolding.unique
 #print axioms Frohman.Unfold.Unfolding.vertex_mem_tile
 #print axioms Frohman.Unfold.Unfolding.frontier_domain_subset
+#print axioms Frohman.Unfold.isometry_form
+#print axioms Frohman.Unfold.refl_polar
+#print axioms Frohman.Unfold.isOpen_openSector
+#print axioms Frohman.Unfold.Triangle.angle_sum
+#print axioms Frohman.Unfold.Triangle.local_sector
+#print axioms Frohman.Unfold.Unfolding.walk_cover
+#print axioms Frohman.Unfold.Unfolding.corner_of_walk
