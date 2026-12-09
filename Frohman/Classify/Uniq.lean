@@ -38,19 +38,21 @@ namespace Frohman.Classify
 /-- The `n`-th entry of `R` lies in the contiguous 50-record slice containing index `n`. -/
 theorem get_mem_chunk (n : ℕ) (hn : n < R.length) :
     R[n] ∈ (R.drop ((n / 50) * 50)).take 50 := by
-  set i := (n / 50) * 50
-  set j := n % 50
-  have eq : i + j = n := by
-    simpa [i, j, Nat.mul_comm] using Nat.div_add_mod n 50
-  have hj : j < 50 := Nat.mod_lt n (by decide)
-  have hsum : i + j < R.length := by rwa [eq]
-  have hidx : j < (R.drop i).length := List.lt_length_drop hsum
-  have hget : R[n] = (R.drop i)[j]'hidx :=
-    calc
-      R[n] = R[i + j] := by rw [eq]
-      _ = (R.drop i)[j]'hidx := List.getElem_drop' (xs := R) (i := i) (j := j) hsum
-  rw [hget]
-  exact (List.mem_take_iff_getElem (l := R.drop i) (i := 50)).2 ⟨j, by omega, rfl⟩
+  have hj : n % 50 < 50 := Nat.mod_lt n (by decide)
+  have eq : (n / 50) * 50 + n % 50 = n := by
+    simpa [Nat.mul_comm] using Nat.div_add_mod n 50
+  have hsum : (n / 50) * 50 + n % 50 < R.length := by rwa [eq]
+  refine (List.mem_take_iff_getElem (l := R.drop ((n / 50) * 50)) (i := 50)).2
+    ⟨n % 50, ?_, ?_⟩
+  · have := List.lt_length_drop hsum
+    omega
+  · have hidx := List.lt_length_drop hsum
+    refine Eq.trans ?_ ?_
+    · -- `(drop i)[j] = R[i+j]`
+      exact (List.getElem_drop' (xs := R) (i := (n / 50) * 50) (j := n % 50) hsum).symm
+    · -- `R[i+j] = R[n]` (proof-irrelevant bound)
+      cases eq
+      rfl
 
 theorem keys_unique_of_chunk (i : Fin 29) (e : RepRec)
     (he : e ∈ (R.drop (i.val * 50)).take 50) (e' : RepRec) (he' : e' ∈ R)
