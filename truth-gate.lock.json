@@ -31,7 +31,7 @@
     "transcriptionRegionSha256": "c4b01da94255841c5247eebf5b27d6bff1d830c0131b4355ca81c7273ae31b09",
     "provenance": {
       "paper": "frohman_isospectral_drums.tex",
-      "sha256": "bd1655990fdeb93001c64c80dbcec67e32b9709397c79a39734aa3444371dda8",
+      "sha256": "2214b62746d8d335fa1e6f44a6e74200e57c66ca1ede76238971d1fb57a64067",
       "section": "Part A: Definitions 1-2, Lemma 1, Corollary 1, Proposition 1, Theorem 1",
       "quote": [
         "Let \\(D\\subset\\mathbb{C}\\) be open and convex, let \\(p\\in\\partial D\\), let \\(k\\) be a natural number, \\(\\theta,\\varphi_0\\in\\mathbb{R}\\) and \\(\\varepsilon>0\\). If \\(S(p,\\varphi_0,k\\theta,\\varepsilon)\\subseteq D\\), then \\(k\\theta\\le\\pi\\).",
