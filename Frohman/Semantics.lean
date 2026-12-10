@@ -22,7 +22,7 @@ involutions `Fin 3 → Fin 7 → Fin 7`, explicit reflection matrices, a `Set`-b
 an explicit mirror formula and the interior of the union of the placed triangles) and does not
 mention `formal_claim` or any declaration of the Lean development.
 
-Paper file: `frohman_isospectral_drums.tex`, sha256 `bd1655990fdeb93001c64c80dbcec67e32b9709397c79a39734aa3444371dda8`
+Paper file: `frohman_isospectral_drums.tex`, sha256 `e0f2440b6a9b38c7bfbba7189e9217bf2b7865639d7dbbe3fcd077f94dd66cbc`
 (also recorded in `truth-gate.lock.json` and checked by `scripts/verify-lock.sh`).
 Sections: Part A (Definitions 1-2, Lemma 1, Corollary 1, Proposition 1, Theorem 1).
 Verbatim quotes of the LaTeX source:

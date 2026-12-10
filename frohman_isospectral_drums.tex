@@ -174,6 +174,28 @@ The transplantation method and the isospectrality of transplantable pairs are du
 
 Theorem~\ref{thm:main} closes one concrete combinatorial route to a pair of convex isospectral domains. It does not resolve whether any pair of non-congruent convex planar domains can be isospectral. Open directions: transplantable pairs with more than seven tiles (the list for at most thirteen tiles is known~\cite{OkadaShudo2001}, and the fan test could be applied to it); domains assembled from tiles with additional free curved edges; isospectral pairs that do not arise by transplantation (all known planar counter-examples to Kac's question arise by cut-and-paste~\cite{Thas2015}).
 
+\section*{Relation to the convex isospectral problem}\label{sec:convex}
+
+Kac's question, whether the Dirichlet spectrum of a bounded planar domain determines the domain up to congruence~\cite{Kac1966}, was answered in the negative by Gordon, Webb and Wolpert~\cite{GordonWebbWolpert1992}. Their pair consists of two non-congruent polygons, each assembled from seven congruent triangles, and the isospectrality is proved by transplantation~\cite{Berard1992,BuserConwayDoyleSemmler1994}.
+
+The restricted question is still open: can two non-congruent \emph{convex} planar domains have the same Dirichlet spectrum? Gordon and Webb~\cite{GordonWebb1994} constructed pairs of non-congruent convex domains in Euclidean space \(\mathbb{R}^n\) that are isospectral for the Dirichlet and the Neumann Laplacian, in every dimension \(n\ge4\). For domains in Euclidean space the open cases of the convex question are therefore dimensions \(2\) and \(3\).
+
+\paragraph{What Theorem~\ref{thm:main} proves.} Theorem~\ref{thm:main} is proved in Lean (\texttt{Frohman.Unfold.theorem\_one}) and locked against an independent transcription in \texttt{Frohman/Semantics.lean} (transcription status: PENDING AUTHOR APPROVAL). Its hypotheses are exactly the following.
+\begin{enumerate}
+\item[(H1)] \(\sigma\) and \(\tau\) are connected seven-tile drums;
+\item[(H2)] they form a transplantable pair;
+\item[(H3)] their graphs are not relabellings of each other;
+\item[(H4)] \(D\) and \(D'\) are unfoldings of \(\sigma\) and \(\tau\) with one common triangle (tile \(i\) is the image of the triangle under an isometry of the plane, tiles glued along a side are mirror images across that side, and the domain is the interior of the union of the seven tiles);
+\item[(H5)] every unglued side lies on the boundary of the domain.
+\end{enumerate}
+Its conclusion is that neither \(D\) nor \(D'\) is convex, and that each of them contains, at a boundary point, an open sector of opening at least \(12\pi/11\).
+
+\paragraph{Consequence for the convex question.} A domain that is convex does not satisfy the conclusion of Theorem~\ref{thm:main}. Hence, within the class of pairs satisfying (H1)--(H5), neither domain is convex, so no convex isospectral pair arises from this seven-tile transplantation class. (A transplantable pair is Dirichlet-isospectral by the classical argument cited in the section on setup, which is not formalised in Lean; the non-convexity itself follows from Theorem~\ref{thm:main} alone.) This rules out one construction class. It does not settle the convex question in dimension \(2\), which remains open, and it says nothing about dimension \(3\), other transplantation classes (for instance with more tiles), or isospectral pairs that do not arise by transplantation.
+
+\paragraph{What the hypothesis ``not relabellings'' does and does not mean (numerical remarks, not proved).} The hypothesis (H3) is combinatorial: it says that the two edge-coloured graphs are not isomorphic. It is not a geometric non-congruence statement, and Theorem~\ref{thm:main} does not assert that the two unfolded domains are non-congruent. In a numerical exploration of the seven pairs (exact tile combinatorics from the Lean files, floating-point geometry, not part of this repository's proofs), the isosceles triangle that attains the bound exactly, namely the one with angles \((K_{ab}\theta_{ab},K_{bc}\theta_{bc},K_{ca}\theta_{ca})\) all equal to \(12\pi/11\) when \((K_{ab},K_{bc},K_{ca})=(3,3,4)\) (angles \((4,4,3)\pi/11\)), and the analogous minimax isosceles triangles of the other pairs, gave two unfolded domains that were congruent. For such a triangle the pair is therefore not a pair of non-congruent domains in Kac's sense, and the value \(12\pi/11\) is not attained by a non-congruent isospectral pair in this way.
+
+On a grid of triangles with integer angles in degrees, restricted to triangles whose unfoldings the scan found embedded, the smallest largest-corner found for a pair with non-congruent domains was \(198^\circ=1.1\pi\), at triangle angles \(65^\circ,66^\circ,49^\circ\) (pair \((3,3,4)\) and its permutations). This is an upper bound found by a finite search; it lies above \(12\pi/11\approx196.36^\circ\), and a \(1^\circ\) grid says nothing about triangles between the grid points. The conjecture that \(12\pi/11\) is the limit (infimum) of the largest corner over non-congruent pairs of this class is supported by this numerical evidence only; it is neither proved nor stated in Lean, and it is not part of the locked claims. Finite-element computations of Dirichlet eigenvalues that agree for the two domains of a pair were used only to test the geometry of the unfoldings; they are testing, not proof, and nothing in this note depends on them.
+
 \section*{Acknowledgements}
 The computational verification was drafted with the assistance of Claude. All mathematical claims were checked independently against the existing classification of transplantable pairs.
 
@@ -208,6 +230,9 @@ E.~Nursultanov, J.~Rowlett and D.~Sher, How to hear the corners of a drum, arXiv
 
 \bibitem{LuRowlett}
 Z.~Lu and J.~Rowlett, One can hear the corners of a drum, Bull.\ Lond.\ Math.\ Soc.\ \textbf{48} (2016), 85--93.
+
+\bibitem{GordonWebb1994}
+C.~S.~Gordon and D.~L.~Webb, Isospectral convex domains in Euclidean space, Math.\ Res.\ Lett.\ \textbf{1} (1994), 539--545.
 
 \end{thebibliography}
 
