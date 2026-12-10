@@ -33,7 +33,7 @@ Not proved in Lean: the analytic step "transplantable ⇒ isospectral" is classi
 `Frohman/Semantics.lean` holds `formal_claim`, an independent transcription `paper_claim` of Lemma 1, Corollary 1, the conditional Proposition 1 and Theorem 1, and `intended_correspondence : formal_claim ↔ paper_claim`. `truth-gate.lock.json` records hashes and the paper sha256.
 
 - Part A (first three conjuncts: Definitions 1–2, Lemma 1, Corollary 1, Proposition 1): approved by the author, Frohman, Benjamin Stanley (ORCID 0009-0006-7068-3718), on 2026-12-07.
-- Theorem 1 (fourth conjunct): **PENDING AUTHOR APPROVAL**.
+- Theorem 1 (fourth conjunct): **APPROVED** by the author, Benjamin Stanley Frohman ("I approve", 2026-12-09 23:29 CT, a threaded reply to the request to approve the Theorem 1 wording).
 
 Rebuild: `lake exe cache get && lake build && lake env lean scripts/Axioms.lean`
 

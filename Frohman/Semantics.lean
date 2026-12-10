@@ -22,7 +22,7 @@ involutions `Fin 3 → Fin 7 → Fin 7`, explicit reflection matrices, a `Set`-b
 an explicit mirror formula and the interior of the union of the placed triangles) and does not
 mention `formal_claim` or any declaration of the Lean development.
 
-Paper file: `frohman_isospectral_drums.tex`, sha256 `e0f2440b6a9b38c7bfbba7189e9217bf2b7865639d7dbbe3fcd077f94dd66cbc`
+Paper file: `frohman_isospectral_drums.tex`, sha256 `7f9ff5764ea186c5b9a7fc5fe38b4fd8f920f43528e37adb6f2be45003419e20`
 (also recorded in `truth-gate.lock.json` and checked by `scripts/verify-lock.sh`).
 Sections: Part A (Definitions 1-2, Lemma 1, Corollary 1, Proposition 1, Theorem 1).
 Verbatim quotes of the LaTeX source:
@@ -45,7 +45,9 @@ STATUS: the transcription of Part A without Theorem 1 (Definitions 1-2, Lemma 1,
 Proposition 1) was APPROVED by the author, Frohman, Benjamin Stanley
 (ORCID 0009-0006-7068-3718), on 2026-12-07 (messages t473u 'go ahead!', t475u 'merge it green').
 The Theorem 1 transcription (the fourth conjunct of `paper_claim` and the definitions
-`PaperReflMatrix` through `PaperNonconvexCorner`) is PENDING AUTHOR APPROVAL.
+`PaperReflMatrix` through `PaperNonconvexCorner`) was APPROVED by the author,
+Benjamin Stanley Frohman, in his own typed words, "I approve", on 2026-12-09 at 23:29 CT
+(a threaded reply to the request to approve the Theorem 1 wording).
 -/
 
 namespace Frohman.Semantics
