@@ -34,7 +34,7 @@
     "transcriptionRegionSha256": "c4b01da94255841c5247eebf5b27d6bff1d830c0131b4355ca81c7273ae31b09",
     "provenance": {
       "paper": "frohman_isospectral_drums.tex",
-      "sha256": "7f9ff5764ea186c5b9a7fc5fe38b4fd8f920f43528e37adb6f2be45003419e20",
+      "sha256": "7bed4342f42934da5b891bb33f63476a1f242e5ee213819c8ef2b345bd3e7115",
       "section": "Part A: Definitions 1-2, Lemma 1, Corollary 1, Proposition 1, Theorem 1",
       "quote": [
         "Let \\(D\\subset\\mathbb{C}\\) be open and convex, let \\(p\\in\\partial D\\), let \\(k\\) be a natural number, \\(\\theta,\\varphi_0\\in\\mathbb{R}\\) and \\(\\varepsilon>0\\). If \\(S(p,\\varphi_0,k\\theta,\\varepsilon)\\subseteq D\\), then \\(k\\theta\\le\\pi\\).",
@@ -56,5 +56,22 @@
   "publicTheorem": {
     "sourceSha256": "383781d12de29ff5cd3b404f3933128f499c9335c9e0282b767dae10e3195d5c"
   },
-  "not_locked": "The analytic step transplantable => isospectral (classical, cited) and the Part B counts and table are not formalised and not part of this lock."
+  "not_locked": "The analytic step transplantable => isospectral (classical, cited) and the Part B counts and table are not formalised and not part of this lock.",
+  "repin": {
+    "status": "APPROVED UNDER STANDING RULE OF 2026-12-15",
+    "date": "2026-12-16",
+    "scope": "Paper provenance only: frohman_isospectral_drums.tex sha256. No locked quote, paper_claim, statement or theorem changed.",
+    "previous": {
+      "version": "1.1.1",
+      "zenodo_record": "25062339",
+      "tex_sha256": "7f9ff5764ea186c5b9a7fc5fe38b4fd8f920f43528e37adb6f2be45003419e20"
+    },
+    "new": {
+      "version": "1.1.2",
+      "zenodo_record": "25296390",
+      "tex_sha256": "7bed4342f42934da5b891bb33f63476a1f242e5ee213819c8ef2b345bd3e7115",
+      "pdf_sha256": "778c4b97ff794c91c6a5195c8d8bafe60afa13f82e36feb76d32da34eefbe45d"
+    },
+    "note": "Re-pin of the lock to the corrected new-version paper (date, DOI and removal of the author-approval wording only). Recorded under the standing rule of 2026-12-15. The earlier transcription approval fields are unchanged."
+  }
 }
